@@ -68,8 +68,9 @@
   #wrap.m-full #sky { width: 100%; height: 100dvh; border: none; border-radius: 0; }
   /* タイムプラス中だけ星を GPU（WebGL）で描く重ねキャンバス（fina 指示 2026-11-24） */
   #wrap { position: relative; }
-  #gl, #top { position: absolute; display: none; pointer-events: none; }
+  #gl, #top, #acc { position: absolute; display: none; pointer-events: none; }
   #wrap.glplay #gl, #wrap.glplay #top { display: block; }
+  /* #acc は v45 のアキュムレータ表示層（星層の残像）：表示切替は JS がステップごとに行う */
   #wrap.m-full #bBack { display: block; }
   /* PC版 HD */
   #wrap.m-hd { max-width: 1500px; }
@@ -123,7 +124,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V44</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V45</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -132,6 +133,7 @@
   </div>
   <canvas id="sky"></canvas>
   <canvas id="gl"></canvas>
+  <canvas id="acc"></canvas>
   <canvas id="top"></canvas>
   <button id="bBack" data-i18n="back">戻る</button>
   <div id="fsBar"><button id="bFsPlay">▶</button><label data-i18n="speed">速度</label><input type="range" id="spdFs" min="1" max="4.5" step="0.5" value="1"><span id="spdFsVal">×1.0</span><button id="bShot" data-i18n="shot">撮影</button></div>
@@ -202,6 +204,8 @@ const COMETS = [["C/-43 K1","紀元前44年 カエサルの彗星",1705496.5,0.2
 const $ = id => document.getElementById(id);
 const cv = $('sky'); const bctx = cv.getContext('2d'); let ctx = bctx;
 const glc = $('gl'), topc = $('top'), tctx = topc.getContext('2d');
+const accC = $('acc'), actx = accC.getContext('2d'); // v45 アキュムレータ表示層
+const accBuf = document.createElement('canvas'), accTmp = document.createElement('canvas'); // v45 残像バッファ（画面外）
 const D2R = Math.PI/180, R2D = 180/Math.PI;
 const rev = a => ((a % 360) + 360) % 360;
 const sind = a => Math.sin(a*D2R), cosd = a => Math.cos(a*D2R);
@@ -1649,12 +1653,13 @@ function resize(){
   const r = cv.getBoundingClientRect();
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-  // 重ねキャンバス（GPU 層・上層）を星空キャンバスと同位置・同サイズにする
-  for (const c of [glc, topc]){
+  // 重ねキャンバス（GPU 層・アキュムレータ層・上層）を星空キャンバスと同位置・同サイズにする
+  for (const c of [glc, topc, accC]){
     c.width = cv.width; c.height = cv.height;
     c.style.left = cv.offsetLeft + 'px'; c.style.top = cv.offsetTop + 'px';
     c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
   }
+  accBuf.width = accTmp.width = cv.width; accBuf.height = accTmp.height = cv.height; // サイズ変更で残像は消える（リセット兼用）
   draw();
 }
 function centerOn(ra, dec){
@@ -1675,14 +1680,59 @@ $('bM1h').onclick = () => addDays(-1/24);
 $('bP1h').onclick = () => addDays(1/24);
 $('bM10').onclick = () => addDays(-10/1440);
 $('bP10').onclick = () => addDays(10/1440);
-let playTimer = null;
+let playTimer = null, playPhase = 0, accViewKey = '';
+/* v45（fina 採用 2026-11-29）：タイムプラスの 250ms 刻みを4ステップに分け、
+   ステップ1・3では星層（GL）の表示をアキュムレータ（残像 ρ=0.70）に置き換える置換形。
+   バッファは毎ステップ供給し（acc = 今の星層 + 0.70×前の acc）、表示だけを切り替える。
+   実描画のステップ0・2 が正位置のアンカーになる。比較実験は smoothing-test/ に保存。 */
+function accReset(){
+  const b = accBuf.getContext('2d');
+  b.clearRect(0, 0, accBuf.width, accBuf.height);
+  accViewKey = '';
+}
+function accStep(phase){
+  // 視野・向き・サイズが変わったら残像を持ち越さない（ゴースト防止）
+  const key = [state.az, state.alt, state.fov, cv.width, cv.height].join('|');
+  if (key !== accViewKey){ accReset(); accViewKey = key; }
+  const t = accTmp.getContext('2d');
+  t.globalCompositeOperation = 'source-over'; t.globalAlpha = 0.7;
+  t.clearRect(0, 0, accTmp.width, accTmp.height);
+  t.drawImage(accBuf, 0, 0);
+  t.globalCompositeOperation = 'lighter'; t.globalAlpha = 1;
+  t.drawImage(glc, 0, 0);
+  const b = accBuf.getContext('2d');
+  b.globalCompositeOperation = 'source-over'; b.globalAlpha = 1;
+  b.clearRect(0, 0, accBuf.width, accBuf.height);
+  b.drawImage(accTmp, 0, 0);
+  if (phase === 1 || phase === 3){
+    actx.globalCompositeOperation = 'source-over'; actx.globalAlpha = 1;
+    actx.clearRect(0, 0, accC.width, accC.height);
+    actx.drawImage(accBuf, 0, 0);
+    accC.style.display = 'block'; glc.style.display = 'none';
+  } else {
+    accC.style.display = 'none'; glc.style.display = '';
+  }
+}
 function setPlay(on){
   if (on && !playTimer){
     glInit(); // タイムプラス中は星を GPU で描く（使えない環境では従来描画のまま）
-    // 250ms ごとに 5分×速度 を進める（速度1で従来と同じ速さ）。細かい刻みで滑らかに
-    playTimer = setInterval(() => { state.jd += (5 * state.speed)/1440; jdToFields(); draw(); }, 250);
+    if (glOK){
+      playPhase = 0; accReset();
+      // 62.5ms ごとに 5分×速度÷4 を進める（進む速さは従来と同じ）。時刻欄の更新はステップ0（従来と同じ 250ms 間隔）
+      playTimer = setInterval(() => {
+        state.jd += (5 * state.speed / 4)/1440;
+        playPhase = (playPhase + 1) % 4;
+        if (playPhase === 0) jdToFields();
+        draw();
+        accStep(playPhase);
+      }, 62.5);
+    } else {
+      // GL が使えない環境では従来通り 250ms 刻み（アキュムレータは星層が分かれている時だけ）
+      playTimer = setInterval(() => { state.jd += (5 * state.speed)/1440; jdToFields(); draw(); }, 250);
+    }
   } else if (!on && playTimer){
     clearInterval(playTimer); playTimer = null;
+    accC.style.display = 'none'; glc.style.display = '';
   }
   $('wrap').classList.toggle('glplay', !!playTimer && glOK);
   $('bPlay').textContent = playTimer ? T.playStop : T.playGo;
@@ -1701,7 +1751,7 @@ $('bShot').onclick = () => {
   off.width = cv.width; off.height = cv.height;
   const octx = off.getContext('2d');
   octx.drawImage(cv, 0, 0);
-  if (playTimer && glOK){ renderGL(); octx.drawImage(glc, 0, 0); octx.drawImage(topc, 0, 0); }
+  if (playTimer && glOK){ renderGL(); octx.drawImage(accC.style.display === 'block' ? accC : glc, 0, 0); octx.drawImage(topc, 0, 0); }
   const fs = Math.max(15, Math.round(cv.width * 0.03));
   octx.font = `600 ${fs}px sans-serif`;
   octx.textAlign = 'right'; octx.textBaseline = 'bottom';
