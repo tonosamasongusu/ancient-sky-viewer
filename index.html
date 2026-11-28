@@ -124,7 +124,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V46</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V47</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -1684,8 +1684,12 @@ let playTimer = null, playPhase = 0, accViewKey = '';
 /* v45（fina 採用 2026-11-29）：タイムプラスの 250ms 刻みを4ステップに分け、
    ステップ1・3では星層（GL）の表示をアキュムレータ（残像 ρ）に置き換える置換形。
    v46（同日）：実機で残像が強く瞬きすぎたため、ρ を 0.70 → 0.35（約半分）に弱めた（fina 指示）。
-   バッファは毎ステップ供給し（acc = 今の星層 + 0.70×前の acc）、表示だけを切り替える。
+   v47（同日）：ρ を速度別にした（fina 提案）。低速（〜2.5）は滑らかさ重視で 0.35 のまま、
+   高速（3.0〜4.5）は段階的に残像を強める（0.45／0.55／0.65／0.70）— 動きの強調はアニメーションの側の加工。
+   バッファは毎ステップ供給し（acc = 今の星層 + ρ×前の acc）、表示だけを切り替える。
    実描画のステップ0・2 が正位置のアンカーになる。比較実験は smoothing-test/ に保存。 */
+const RHO_BY_SPEED = [[2.5, 0.35], [3, 0.45], [3.5, 0.55], [4, 0.65], [4.5, 0.70]];
+function accRho(){ for (const [s, r] of RHO_BY_SPEED) if (state.speed <= s) return r; return 0.70; }
 function accReset(){
   const b = accBuf.getContext('2d');
   b.clearRect(0, 0, accBuf.width, accBuf.height);
@@ -1696,7 +1700,7 @@ function accStep(phase){
   const key = [state.az, state.alt, state.fov, cv.width, cv.height].join('|');
   if (key !== accViewKey){ accReset(); accViewKey = key; }
   const t = accTmp.getContext('2d');
-  t.globalCompositeOperation = 'source-over'; t.globalAlpha = 0.35; // 残像の強さ ρ（v46 で約半分に）
+  t.globalCompositeOperation = 'source-over'; t.globalAlpha = accRho(); // 残像の強さ ρ（v47 から速度別）
   t.clearRect(0, 0, accTmp.width, accTmp.height);
   t.drawImage(accBuf, 0, 0);
   t.globalCompositeOperation = 'lighter'; t.globalAlpha = 1;
