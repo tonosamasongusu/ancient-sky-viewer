@@ -131,7 +131,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V73</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V74</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -1206,6 +1206,24 @@ const SNDESC = [
 ];
 // 超新星の光度減衰（相対フラックス）：Ni-56 と Co-56 の崩壊の和
 function snFlux(d){ return 0.5*Math.pow(2, -d/6.1) + 0.5*Math.pow(2, -d/77.2); }
+// 金星のハロー用スプライト：起動後に1回だけ焼く（グラデーションは焼く時だけ使う）。
+// フレーム毎は drawImage で貼るだけ（fina 2026-11-29：焼いて貼る形、処理は増やさない）。
+let venusGlow = null, venusGlowTried = false;
+function ensureVenusGlow(){
+  if (venusGlow || venusGlowTried) return;
+  venusGlowTried = true;
+  try {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,233,184,0.85)');
+    gr.addColorStop(0.25, 'rgba(255,233,184,0.38)');
+    gr.addColorStop(0.6, 'rgba(255,233,184,0.12)');
+    gr.addColorStop(1, 'rgba(255,233,184,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    venusGlow = c;
+  } catch (e) { venusGlow = null; }
+}
 // 金星：満ち欠け・見かけの大きさ・明るさを位相角から計算して描く（fina 2026-11-29）。
 // 明るさは Mallama & Hilton の標準式（天文暦の採用形）：V = 5log10(r·Δ) − 4.384 − 1.044e-3 α
 // + 3.687e-4 α² − 2.814e-6 α³ + 8.938e-9 α⁴（α = 位相角、0〜163.7°。それ以上は内合直前で
@@ -1245,10 +1263,18 @@ function drawVenus(pp, sp, lst){
     if (ps) dirAng = Math.atan2(ps[1] - p[1], ps[0] - p[0]);
   }
   const dim = al < 0 ? 0.4 : 1;
+  ensureVenusGlow();
+  const bf = Math.max(0, Math.min(1, (-mag - 3.9))); // 明るさの位置：0 = 最も暗い −3.9等、1 = 最も明るい −4.9等
   ctx.save();
-  ctx.globalAlpha = dim*bright*0.16; // ハロー（存在感だけの薄い広がり）
-  ctx.fillStyle = '#ffe9b8';
-  ctx.beginPath(); ctx.arc(p[0], p[1], rPx*2.1, 0, 7); ctx.fill();
+  if (venusGlow){ // ハローは焼いたスプライトを貼るだけ。明るい時ほど広く・濃く（fina 2026-11-29）
+    const hR = rPx*(2.6 + 2.2*bf);
+    ctx.globalAlpha = dim*(0.35 + 0.65*bf);
+    ctx.drawImage(venusGlow, p[0] - hR, p[1] - hR, 2*hR, 2*hR);
+  } else {
+    ctx.globalAlpha = dim*bright*0.16;
+    ctx.fillStyle = '#ffe9b8';
+    ctx.beginPath(); ctx.arc(p[0], p[1], rPx*2.1, 0, 7); ctx.fill();
+  }
   ctx.translate(p[0], p[1]);
   ctx.globalAlpha = dim;
   ctx.beginPath(); ctx.arc(0, 0, rPx, 0, 7);
@@ -1273,7 +1299,7 @@ function drawVenus(pp, sp, lst){
   ctx.globalAlpha = dim;
   ctx.font = '600 11.5px sans-serif'; ctx.textAlign = 'left';
   ctx.fillStyle = '#ffe9b8';
-  ctx.fillText(bodyName('金星'), p[0] + rPx + 3, p[1] + 3);
+  ctx.fillText(bodyName('金星') + ' ' + mag.toFixed(1), p[0] + rPx + 3, p[1] + 3); // 等級を数字でも出す（明るさの正確な層）
   ctx.globalAlpha = 1;
   return [az, al];
 }
