@@ -124,7 +124,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V54</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V55</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -1039,56 +1039,67 @@ const PLANETS = [
   ['mars', '火星', '#ff9a5c', 3.0], ['jupiter', '木星', '#f2d5a0', 4.0], ['saturn', '土星', '#e8d9a8', 3.4]
 ];
 // 彗星の尾（全彗星共通のイメージ）：まっすぐ青いイオンの尾＋扇形に広がる白い塵の尾。微かに揺れる
-function drawTail(p, tp){
+function drawTail(p, tp, pp){
   window.__cv = true;
-  const t = performance.now()/700;
   // 強調（fina 要望 2026-11-24）：尾の見かけの長さを1.3倍に伸ばし、濃さも上げる
   tp = [p[0] + (tp[0]-p[0])*1.3, p[1] + (tp[1]-p[1])*1.3];
   const dx = tp[0]-p[0], dy = tp[1]-p[1];
   const len = Math.hypot(dx, dy) || 1;
   const ux = dx/len, uy = dy/len, px = -uy, py = ux;
-  // --- 塵の尾：少し向きをずらし、扇形に広げて湾曲させる ---
-  const rot = 0.24, cr = Math.cos(rot), sr = Math.sin(rot);
-  const dux = ux*cr - uy*sr, duy = ux*sr + uy*cr;
-  const dpx = -duy, dpy = dux;
-  const dlen = len * 0.72;
-  const dend = [p[0] + dux*dlen, p[1] + duy*dlen];
-  const dsp = dlen * 0.30;
-  const dg = ctx.createLinearGradient(p[0], p[1], dend[0], dend[1]);
-  dg.addColorStop(0, 'rgba(235,228,205,0.45)'); dg.addColorStop(1, 'rgba(235,228,205,0)');
-  ctx.fillStyle = dg;
-  ctx.beginPath();
-  ctx.moveTo(p[0], p[1]);
-  ctx.quadraticCurveTo(p[0] + dux*dlen*0.55 + dpx*dsp*0.5, p[1] + duy*dlen*0.55 + dpy*dsp*0.5, dend[0] + dpx*dsp, dend[1] + dpy*dsp);
-  ctx.lineTo(dend[0] - dpx*dsp, dend[1] - dpy*dsp);
-  ctx.quadraticCurveTo(p[0] + dux*dlen*0.55 - dpx*dsp*0.5, p[1] + duy*dlen*0.55 - dpy*dsp*0.5, p[0], p[1]);
-  ctx.fill();
-  for (let k = -1; k <= 1; k++){
-    const sway = Math.sin(t*0.8 + k*1.7) * 0.03;
-    const off = k * dsp * 0.5;
-    const ex = dend[0] + dpx*off + dpx*sway*dlen, ey = dend[1] + dpy*off + dpy*sway*dlen;
-    const gg = ctx.createLinearGradient(p[0], p[1], ex, ey);
-    gg.addColorStop(0, 'rgba(240,233,210,0.32)'); gg.addColorStop(1, 'rgba(240,233,210,0)');
-    ctx.strokeStyle = gg; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(p[0], p[1]);
-    ctx.quadraticCurveTo(p[0] + dux*dlen*0.5 + dpx*off*0.5, p[1] + duy*dlen*0.5 + dpy*off*0.5, ex, ey); ctx.stroke();
+  const rot = (a, ca) => { const c = Math.cos(ca), s = Math.sin(ca); return [a[0]*c - a[1]*s, a[0]*s + a[1]*c]; };
+  /* v55（fina 指示 2026-11-29、参照：ヘール・ボップ写真／国立天文台の尾の図／近年の彗星写真）：
+     尾の形を固定値でなく幾何から出す。ダストの扇は「反太陽方向」から「20日前の位置への方向
+     （軌道の遅れ）」の間に開き、見る角度で開き方が変わる。pp が無い・動きが小さい時は
+     従来の 0.24 rad に落とす。塗りは幅方向に段階 alpha の重ねで縁を溶かし、筋は細い線でなく
+     淡いストリーマーの重なりで出す。実時間の揺れ・明滅は廃止（尾は空の状態だけで決まる）。 */
+  let lagA = 0.24;
+  if (pp){
+    const vx = pp[0]-p[0], vy = pp[1]-p[1];
+    const vl = Math.hypot(vx, vy);
+    if (vl > len * 0.02){
+      const cross = ux*(vy/vl) - uy*(vx/vl), dot = ux*(vx/vl) + uy*(vy/vl);
+      lagA = Math.atan2(cross, dot);
+      if (lagA > 0.9) lagA = 0.9; if (lagA < -0.9) lagA = -0.9;
+    }
   }
-  // --- イオンの尾：細くまっすぐ、青。明滅する ---
+  // --- ダストの尾：反太陽 → 遅れ方向へ、進むほど曲がり・短くなるストリーマーの束 ---
+  const ND = 9;
+  for (let i = 0; i < ND; i++){
+    const f = ND === 1 ? 0 : i/(ND - 1);
+    const ang = lagA * f;
+    const dir = rot([ux, uy], ang);
+    const cdir = rot([ux, uy], ang * 0.55);
+    const L = len * (0.78 - 0.30 * f);
+    const ex = p[0] + dir[0]*L, ey = p[1] + dir[1]*L;
+    const cx = p[0] + cdir[0]*L*0.52, cy = p[1] + cdir[1]*L*0.52;
+    const gg = ctx.createLinearGradient(p[0], p[1], ex, ey);
+    gg.addColorStop(0, 'rgba(238,231,208,0.30)'); gg.addColorStop(1, 'rgba(238,231,208,0)');
+    ctx.strokeStyle = gg; ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(7, len * 0.075);
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
+    const g2 = ctx.createLinearGradient(p[0], p[1], ex, ey);
+    g2.addColorStop(0, 'rgba(242,236,216,0.20)'); g2.addColorStop(1, 'rgba(242,236,216,0)');
+    ctx.strokeStyle = g2;
+    ctx.lineWidth = Math.max(3, len * 0.032);
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
+  }
+  // --- イオンの尾：反太陽まっすぐ。幅の段階重ねで縁を溶かし、ジェットの筋を淡く重ねる ---
   const isp = len * 0.035;
-  const ig = ctx.createLinearGradient(p[0], p[1], tp[0], tp[1]);
-  ig.addColorStop(0, 'rgba(120,180,255,0.48)'); ig.addColorStop(1, 'rgba(120,180,255,0)');
-  ctx.fillStyle = ig;
-  ctx.beginPath();
-  ctx.moveTo(p[0], p[1]);
-  ctx.lineTo(tp[0] + px*isp, tp[1] + py*isp);
-  ctx.lineTo(tp[0] - px*isp, tp[1] - py*isp);
-  ctx.closePath(); ctx.fill();
-  for (let k = -1; k <= 1; k++){
-    const off = k * isp * 0.55;
-    const a = Math.max(0.26 + 0.14*Math.sin(t*2.3 + k*2.4), 0.08);
+  for (const [wf, a] of [[1.5, 0.05], [1.0, 0.09], [0.62, 0.15], [0.30, 0.22]]){
+    const ig = ctx.createLinearGradient(p[0], p[1], tp[0], tp[1]);
+    ig.addColorStop(0, 'rgba(122,182,255,' + a + ')'); ig.addColorStop(1, 'rgba(122,182,255,0)');
+    ctx.fillStyle = ig;
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    ctx.lineTo(tp[0] + px*isp*wf, tp[1] + py*isp*wf);
+    ctx.lineTo(tp[0] - px*isp*wf, tp[1] - py*isp*wf);
+    ctx.closePath(); ctx.fill();
+  }
+  for (let k = -2; k <= 2; k++){
+    const off = k * isp * 0.5;
     const gg = ctx.createLinearGradient(p[0], p[1], tp[0], tp[1]);
-    gg.addColorStop(0, 'rgba(140,195,255,' + a.toFixed(3) + ')'); gg.addColorStop(1, 'rgba(140,195,255,0)');
-    ctx.strokeStyle = gg; ctx.lineWidth = 1.8;
+    gg.addColorStop(0, 'rgba(150,200,255,0.16)'); gg.addColorStop(1, 'rgba(150,200,255,0)');
+    ctx.strokeStyle = gg; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(tp[0] + px*off, tp[1] + py*off); ctx.stroke();
   }
 }
@@ -1661,7 +1672,10 @@ function draw(){
       const p = project(az, al);
       const tp = project(...(() => { const [taz, tal] = altaz(hp.tailRa, hp.tailDec, lst, state.lat); return [taz, tal]; })());
       if (p){
-        if (tp) drawTail(p, tp);
+        let pp = null;
+        const hp0 = halleyPos(state.jd - 20, sun);
+        if (hp0){ const [paz, pal] = altaz(hp0.ra, hp0.dec, lst, state.lat); pp = project(paz, pal); }
+        if (tp) drawTail(p, tp, pp);
         const glowR = Math.max(13, Math.min(42, (7.4 - hp.mag) * 6));
         const glow = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], glowR);
         glow.addColorStop(0, 'rgba(175,255,218,0.95)'); glow.addColorStop(1, 'rgba(220,235,255,0)');
@@ -1684,7 +1698,10 @@ function draw(){
         const p = project(az, al);
         const tp = project(...(() => { const [taz, tal] = altaz(cp2.tailRa, cp2.tailDec, lst, state.lat); return [taz, tal]; })());
         if (p){
-          if (tp) drawTail(p, tp);
+          let pp = null;
+          const cp0 = cometPos(state.comet, state.jd - 20, sun);
+          if (cp0){ const [paz, pal] = altaz(cp0.ra, cp0.dec, lst, state.lat); pp = project(paz, pal); }
+          if (tp) drawTail(p, tp, pp);
           const glowR = Math.max(12, Math.min(60, 7 / Math.max(cp2.dist, 0.02)));
           const glow = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], glowR);
           glow.addColorStop(0, 'rgba(175,255,218,0.95)'); glow.addColorStop(1, 'rgba(220,235,255,0)');
