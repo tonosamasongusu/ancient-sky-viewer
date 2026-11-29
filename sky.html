@@ -124,7 +124,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V48</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V49</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -225,10 +225,17 @@ function buildStarVec(){
     const [ra0, dec0, mag, bv] = stars[i];
     const r = ra0*D2R, d = dec0*D2R, cd = Math.cos(d);
     starVec[i*3] = cd*Math.cos(r); starVec[i*3+1] = cd*Math.sin(r); starVec[i*3+2] = Math.sin(d);
-    // v48 等級明るさ制御：半径は 0.9px に張り付かせず暗い側へ緩やかに圧縮（下限 0.5px）、
-    // アルファは等級曲線 A(m) = 0.30 + 0.70×10^(−0.15(m−1)) で等級差を残しつつ総光量を抑える
+    // v49 半径（fina 実機判定 2026-11-29「小さくし過ぎた」を受けて）：基礎曲線 r0 = 4.2 − 0.62m に対し
+    // 1等で ×1.20、等級ごとに倍率を 0.05 ずつ下げて 5等で ×1.00（1等未満は ×1.20 で頭打ち）。
+    // 5等より暗い星は処理を変え、r = 1.10 − 0.05×(m−5) の緩勾配（下限 0.9px、9等で 0.90）。
+    // アルファの等級曲線 A(m) = 0.30 + 0.70×10^(−0.15(m−1)) は v48 のまま（光量側のノブとして温存）
     const rRaw = 4.2 - mag*0.62;
-    starRad[i] = rRaw >= 0.9 ? rRaw : Math.max(0.5, 0.9 - (mag - 5.32)*0.11);
+    if (mag <= 5){
+      const mult = mag <= 1 ? 1.2 : 1.2 - 0.05*(mag - 1);
+      starRad[i] = rRaw * mult;
+    } else {
+      starRad[i] = Math.max(0.9, 1.10 - 0.05*(mag - 5));
+    }
     starAlpha[i] = Math.min(1, 0.30 + 0.70*Math.pow(10, -0.15*(mag - 1)));
     starCol[i] = bvColor(bv);
     starMag[i] = mag;
