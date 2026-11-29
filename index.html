@@ -131,7 +131,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V78</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V79</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -230,7 +230,8 @@ const state = {
   jd: Date.now()/86400000 + 2440587.5,
   lat: 35.0, lon: 135.8,   // 京都
   az: 180, alt: 45, fov: 62, comet: null, speed: 1, moonCenter: false, // 月を中心モード（fina 2026-11-29）
-  constNames: false // 星座名ラベル（fina 2026-11-29）
+  constNames: false, // 星座名ラベル（fina 2026-11-29）
+  histCap: '' // 歴史イベント選択時、空の右上に 人物・イベント・年月日・場所 を出す
 };
 let stars = [], lines = [], names = {};
 // 星の高速描画用（fina 要望 2026-11-24：8等・約4.1万星でも処理を落とさない）
@@ -1983,6 +1984,13 @@ function draw(){
   }
   if (state.constNames) drawConstNames(lst);
   drawGalaxies(lst);
+  if (state.histCap){
+    ctx.save();
+    ctx.font = '600 14px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffe9a8'; ctx.globalAlpha = 0.92;
+    ctx.fillText(state.histCap, W - 12, 22);
+    ctx.restore();
+  }
   // 惑星・月・太陽・彗星
   const d = state.jd - 2451543.5;
   const els = bodyElements(d);
@@ -2134,7 +2142,7 @@ function centerOn(ra, dec){
   state.az = az;
   state.alt = Math.max(-15, Math.min(90, al));
 }
-function setJD(jd){ state.jd = jd; jdToFields(); draw(); }
+function setJD(jd){ state.jd = jd; state.histCap = ''; jdToFields(); draw(); }
 function addDays(x){ setJD(state.jd + x); }
 ['era','yr','mo','dy','hh','mi'].forEach(id => $(id).addEventListener('change', () => {
   if (syncing) return;
@@ -2426,38 +2434,57 @@ $('bZenith').onclick = () => { moonCenterOff(); state.alt = 90; draw(); };
     if (cp){ centerOn(cp.ra, cp.dec); draw(); }
   });
 }
-// 歴史ボックス（fina 2026-11-29、枠を先に組む）：世界は 地域→人物、日本は 時代→人物で絞り、
-// 最後はその人物のイベントがリスト表示になる。イベントを選ぶと、その日時・場所の空へ移動する。
-// イベント = [名前, 年, 月, 日, 時, 緯度, 経度]。日付はビューアの入力暦（1582年10月15日以降は
-// グレゴリオ暦、それ以前はユリウス暦）。中身は fina が1件ずつ足していく。
+// 歴史ボックス（fina 2026-11-29）：世界は 地域→人物、日本は 時代→人物で絞り、最後はその人物の
+// イベントがリスト表示になる。人物は生没年を持ち、イベントはその間に挟まる（不詳は「約」や null）。
+// 人物 = [生年, 没年, イベント列]。イベント = [名前, 年, 月, 日, 時, 場所名, 緯度, 経度] で、
+// 月・日・時が null の物は、月→1月、日→1日、時→20時（夜空だから）で飛ぶ。年は天文年表記
+// （0=紀元前1年）。日付はビューアの入力暦（1582年10月15日以降はグレゴリオ暦、それ以前はユリウス暦）。
+// 収録条件は「日付の分かる物と場所」。中身は fina が wiki にある感じで1件ずつ持ってくる。
 const HISTORY = {
   world: { '欧州': {}, 'アジア': {}, '他': {} },
-  japan: { '安土桃山時代': { '織田信長': [['桶狭間', 1560, 6, 12, 14, 35.05, 136.99]] } }
+  japan: { '安土桃山時代': { '織田信長': [1534, 1582, [['桶狭間', 1560, 6, 12, 14, '桶狭間', 35.05, 136.99]]] } }
 };
-function gotoHistEvent(ev){
-  const [nm, y, mo, d, hh, la, lo] = ev;
+function fmtHistYear(v){
+  if (v === null || v === undefined) return '不詳';
+  if (typeof v === 'string') return v; // 「約1534」の形で持つ
+  return v < 0 ? '紀元前' + (-v) + '年' : '' + v + '年';
+}
+function histDateStr(ev){
+  let s = fmtHistYear(ev[1]);
+  if (ev[2]) s += ev[2] + '月';
+  if (ev[3]) s += ev[3] + '日';
+  return s;
+}
+function gotoHistEvent(per, ev){
+  const [nm, y, mo, d, hh, place, la, lo] = ev;
   state.lat = la; state.lon = lo;
   $('lat').value = la; $('lon').value = lo;
   syncPlaceSelects();
-  setJD(calToJD(y, mo, d) + (hh - 9)/24);
+  setJD(calToJD(y, mo || 1, d || 1) + ((hh === null || hh === undefined ? 20 : hh) - 9)/24);
+  state.histCap = per + ' ・ ' + nm + ' ・ ' + histDateStr(ev) + ' ・ ' + place;
+  draw();
 }
 function fillHistList(){
   const box = $('histList');
   box.innerHTML = '';
   const scope = $('hScope').value, grp = $('hGroup').value, per = $('hPerson').value;
-  const evs = (((HISTORY[scope] || {})[grp] || {})[per]) || [];
-  if (!evs.length){
+  const rec = ((HISTORY[scope] || {})[grp] || {})[per];
+  if (!rec){
     const s = document.createElement('span');
     s.style.color = '#9fb0d0';
     s.textContent = LANG === 'en' ? '(no events yet)' : '（まだイベントがありません）';
     box.appendChild(s);
     return;
   }
-  for (const ev of evs){
+  const head = document.createElement('div');
+  head.style.color = '#9fb0d0'; head.style.fontSize = '12.5px';
+  head.textContent = per + '（' + fmtHistYear(rec[0]) + ' – ' + fmtHistYear(rec[1]) + '）';
+  box.appendChild(head);
+  for (const ev of rec[2]){
     const a = document.createElement('a');
     a.href = '#'; a.style.color = '#ffe9a8'; a.style.marginRight = '14px';
-    a.textContent = ev[0] + '（' + ev[1] + '/' + ev[2] + '/' + ev[3] + '）';
-    a.addEventListener('click', (e) => { e.preventDefault(); gotoHistEvent(ev); });
+    a.textContent = ev[0] + '（' + histDateStr(ev) + '）';
+    a.addEventListener('click', (e) => { e.preventDefault(); gotoHistEvent(per, ev); });
     box.appendChild(a);
   }
 }
@@ -2466,7 +2493,9 @@ function fillHistPersons(){
   sel.innerHTML = '';
   const persons = Object.keys((HISTORY[$('hScope').value] || {})[$('hGroup').value] || {});
   for (const p of persons){
-    const o = document.createElement('option'); o.value = p; o.textContent = p;
+    const rec = ((HISTORY[$('hScope').value] || {})[$('hGroup').value] || {})[p];
+    const o = document.createElement('option'); o.value = p;
+    o.textContent = (rec && (rec[0] !== null || rec[1] !== null)) ? p + '（' + fmtHistYear(rec[0]) + '–' + fmtHistYear(rec[1]) + '）' : p;
     sel.appendChild(o);
   }
   if (persons.length) sel.value = persons[0];
