@@ -121,6 +121,12 @@
   #wrap.m-hd #fovVal, #wrap.m-4k #fovVal { color: #333333 !important; }
   /* v44 レイアウト（fina 2026-11-28）：チェック類は右上に集約、スライダーは一列に集約、ボタンは大きめ */
   .chkRow { justify-content: flex-end; margin-top: 2px; }
+  /* v86（fina 指示 2026-11-29）：歴史ボックスの右に説明パネルを置く（左=選択の列、右=説明） */
+  #histFlex { display: flex; gap: 14px; align-items: flex-start; }
+  #histFlexL { flex: 1 1 auto; min-width: 0; }
+  #histDesc { flex: 0 0 38%; box-sizing: border-box; border: 1px solid #8fa3c8; border-radius: 8px; background: #f7f9fd; color: #22304a; padding: 10px 12px; font-size: 13.5px; line-height: 1.7; min-height: 120px; }
+  #wrap.m-mobile #histFlex { flex-direction: column; }
+  #wrap.m-mobile #histDesc { flex: none; width: 100%; min-height: 0; }
   .chkRow .chk { font-size: 13.5px; }
   .sliderRow .sGrp { white-space: nowrap; margin-right: 10px; }
   .sliderRow input[type=range] { width: 130px; vertical-align: middle; }
@@ -131,7 +137,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V85</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V86</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -175,6 +181,8 @@
   <div class="row">
     <label data-i18n="nearby">周辺</label><span id="nearby" style="font-size:12.5px;color:#9fb0d0">―</span>
   </div>
+  <div id="histFlex">
+   <div id="histFlexL">
   <div class="row">
     <label data-i18n="halley">ハレー彗星</label>
     <select id="halleySel"><option value="" data-i18n="halleyPh">（日付に連動：近日点の前後で自動表示）</option></select>
@@ -195,6 +203,9 @@
     <select id="hPerson"></select>
   </div>
   <div id="histList" style="display:none;margin:2px 0 6px;font-size:14px;line-height:1.9"></div>
+   </div>
+   <div id="histDesc" style="display:none"></div>
+  </div>
   <div id="snBox" style="display:none;margin:2px 0 6px">
     <div id="snMeta" style="font-size:12.5px;color:#9fb0d0"></div>
     <div id="snInfo" style="white-space:pre-line;font-size:14px;line-height:1.5;color:#ffe9a8"></div>
@@ -2550,13 +2561,14 @@ $('bZenith').onclick = () => { moonCenterOff(); state.alt = 90; draw(); };
 }
 // 歴史ボックス（fina 2026-11-29）：世界は 地域→人物、日本は 時代→人物で絞り、最後はその人物の
 // イベントがリスト表示になる。人物は生没年を持ち、イベントはその間に挟まる（不詳は「約」や null）。
-// 人物 = [生年, 没年, イベント列]。イベント = [名前, 年, 月, 日, 時, 場所名, 緯度, 経度] で、
+// 人物 = [生年, 没年, イベント列]。イベント = [名前, 年, 月, 日, 時, 場所名, 緯度, 経度, （任意）説明] で、
+// 説明は右パネルに出る。fina ルール（2026-11-29）：説明は自作の事実1文のみ（web の文の転載はしない）。
 // 月・日・時が null の物は、月→1月、日→1日、時→20時（夜空だから）で飛ぶ。年は天文年表記
 // （0=紀元前1年）。日付はビューアの入力暦（1582年10月15日以降はグレゴリオ暦、それ以前はユリウス暦）。
 // 収録条件は「日付の分かる物と場所」。中身は fina が wiki にある感じで1件ずつ持ってくる。
 const HISTORY = {
   world: { '欧州': {}, 'アジア': {}, '他': {} },
-  japan: { '飛鳥時代': {}, '安土桃山時代': { '織田信長': [1534, 1582, [['桶狭間', 1560, 6, 12, 14, '桶狭間', 35.05, 136.99]]] } }
+  japan: { '飛鳥時代': {}, '安土桃山時代': { '織田信長': [1534, 1582, [['桶狭間', 1560, 6, 12, 14, '桶狭間', 35.05, 136.99, '1560年6月12日、尾張の織田信長が桶狭間で今川義元の本陣を急襲した戦い。']]] } }
 };
 function fmtHistYear(v){
   if (v === null || v === undefined) return '不詳';
@@ -2583,6 +2595,7 @@ function fillHistList(){
   box.innerHTML = '';
   const scope = $('hScope').value, grp = $('hGroup').value, per = $('hPerson').value;
   const rec = ((HISTORY[scope] || {})[grp] || {})[per];
+  $('histDesc').textContent = (rec && rec[2].length && rec[2][0][8]) || '';
   if (!rec){
     const s = document.createElement('span');
     s.style.color = '#9fb0d0';
@@ -2602,7 +2615,7 @@ function fillHistList(){
     a.style.borderRadius = '6px'; a.style.padding = '4px 12px'; a.style.fontSize = '13px';
     a.style.fontWeight = '600'; a.style.cursor = 'pointer';
     a.style.marginRight = '8px'; a.style.marginBottom = '4px';
-    a.textContent = ev[0] + '（' + histDateStr(ev) + '）へ飛ぶ';
+    a.textContent = ev[0] + '（' + histDateStr(ev) + '）ここに移動';
     a.addEventListener('click', () => gotoHistEvent(per, ev));
     box.appendChild(a);
   }
@@ -2638,6 +2651,7 @@ $('cHist').addEventListener('change', () => {
   const on = $('cHist').checked;
   $('histRow').style.display = on ? '' : 'none';
   $('histList').style.display = on ? '' : 'none';
+  $('histDesc').style.display = on ? '' : 'none';
   if (on) fillHistGroups();
 });
 // 客星セレクト
