@@ -124,7 +124,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V55</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V57</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -1047,7 +1047,9 @@ function drawTail(p, tp, pp){
   const len = Math.hypot(dx, dy) || 1;
   const ux = dx/len, uy = dy/len, px = -uy, py = ux;
   const rot = (a, ca) => { const c = Math.cos(ca), s = Math.sin(ca); return [a[0]*c - a[1]*s, a[0]*s + a[1]*c]; };
-  /* v55（fina 指示 2026-11-29、参照：ヘール・ボップ写真／国立天文台の尾の図／近年の彗星写真）：
+  /* v57（同日、fina 指示）：幅を v55 の半分にし、長さはそのまま。濃さは v55 に戻した（v56 の一段下げは置き換え）。
+     v56（同日、fina 判定「ちょっと大きすぎる」）：長さと幾何はそのまま、幅と濃さだけを一段下げた。
+     v55（fina 指示 2026-11-29、参照：ヘール・ボップ写真／国立天文台の尾の図／近年の彗星写真）：
      尾の形を固定値でなく幾何から出す。ダストの扇は「反太陽方向」から「20日前の位置への方向
      （軌道の遅れ）」の間に開き、見る角度で開き方が変わる。pp が無い・動きが小さい時は
      従来の 0.24 rad に落とす。塗りは幅方向に段階 alpha の重ねで縁を溶かし、筋は細い線でなく
@@ -1075,16 +1077,16 @@ function drawTail(p, tp, pp){
     const gg = ctx.createLinearGradient(p[0], p[1], ex, ey);
     gg.addColorStop(0, 'rgba(238,231,208,0.30)'); gg.addColorStop(1, 'rgba(238,231,208,0)');
     ctx.strokeStyle = gg; ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(7, len * 0.075);
+    ctx.lineWidth = Math.max(4, len * 0.0375);
     ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
     const g2 = ctx.createLinearGradient(p[0], p[1], ex, ey);
     g2.addColorStop(0, 'rgba(242,236,216,0.20)'); g2.addColorStop(1, 'rgba(242,236,216,0)');
     ctx.strokeStyle = g2;
-    ctx.lineWidth = Math.max(3, len * 0.032);
+    ctx.lineWidth = Math.max(2, len * 0.016);
     ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
   }
   // --- イオンの尾：反太陽まっすぐ。幅の段階重ねで縁を溶かし、ジェットの筋を淡く重ねる ---
-  const isp = len * 0.035;
+  const isp = len * 0.0175;
   for (const [wf, a] of [[1.5, 0.05], [1.0, 0.09], [0.62, 0.15], [0.30, 0.22]]){
     const ig = ctx.createLinearGradient(p[0], p[1], tp[0], tp[1]);
     ig.addColorStop(0, 'rgba(122,182,255,' + a + ')'); ig.addColorStop(1, 'rgba(122,182,255,0)');
