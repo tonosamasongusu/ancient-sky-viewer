@@ -124,7 +124,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V65</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V67</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -526,12 +526,26 @@ function ensureFaintTexture(){
   im.onerror = () => { faintTexLoading = false; };
   im.src = 'faint-texture.webp';
 }
-let moonTexImg = null, moonTexLoading = false; // 月の表面テクスチャ（512px の円盤画像、ビルド側で焼いた物）
+let moonTexImg = null, moonTexWarm = null, moonTexLoading = false; // 月の表面テクスチャ（512px の円盤画像、ビルド側で焼いた物）
 function ensureMoonTexture(){
   if (moonTexImg || moonTexLoading) return;
   moonTexLoading = true;
   const im = new Image();
-  im.onload = () => { moonTexImg = im; moonTexLoading = false; draw(); };
+  im.onload = () => { moonTexImg = im; moonTexLoading = false;
+    try { // 照度を上げた版と、その暖色版を1回だけ焼く（fina 2026-11-29：照度を上げて存在感を増す／広い視野では少し暖色）
+      const mk = (warm) => {
+        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+        const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+        const id = g.getImageData(0, 0, c.width, c.height), d = id.data; // 照度 ×1.2（fina 2026-11-29、様子見の値）
+        for (let i = 0; i < d.length; i += 4){ d[i] = Math.min(255, d[i]*1.2); d[i+1] = Math.min(255, d[i+1]*1.2); d[i+2] = Math.min(255, d[i+2]*1.2); }
+        g.putImageData(id, 0, 0);
+        if (warm){ g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,176,84,0.20)'; g.fillRect(0, 0, c.width, c.height); }
+        return c;
+      };
+      moonTexImg = mk(false);
+      moonTexWarm = mk(true);
+    } catch (e) { moonTexWarm = null; }
+    draw(); };
   im.onerror = () => { moonTexLoading = false; };
   im.src = 'moon-texture.webp';
 }
@@ -1211,6 +1225,9 @@ function drawMoon(mp, sp, lst){
     if (ps) dirAng = Math.atan2(ps[1] - p[1], ps[0] - p[0]);
   }
   ensureMoonTexture();
+  const warmMoon = state.fov > 65; // 視野65°より広い時は少し暖色、65°以下は白黒に近い本来の色
+  const mImg = (warmMoon && moonTexWarm) ? moonTexWarm : moonTexImg;
+  const litCol = warmMoon ? '#f7e7ba' : '#f7f4e8';
   // 月の北の画面上の向き：月の北極は黄道北極とほぼ一致するので、黄緯 +0.5° の点の投影方向で測る
   let northAng = null;
   if (moonTexImg && rPx >= 1.6){
@@ -1240,28 +1257,28 @@ function drawMoon(mp, sp, lst){
       ctx.ellipse(0, 0, rPx*Math.abs(ci), rPx, 0, Math.PI/2, Math.PI*1.5, ci < 0);
       ctx.closePath(); ctx.clip();
       ctx.rotate(northAng + Math.PI/2);
-      ctx.drawImage(moonTexImg, -rPx, -rPx, 2*rPx, 2*rPx);
+      ctx.drawImage(mImg, -rPx, -rPx, 2*rPx, 2*rPx);
       ctx.restore();
     } else if (dirAng !== null && rPx >= 1.6){
       ctx.save();
       ctx.beginPath(); ctx.arc(0, 0, rPx, 0, 7); ctx.clip();
       ctx.rotate(dirAng);
-      ctx.fillStyle = '#f0eee2';
+      ctx.fillStyle = litCol;
       ctx.fillRect(0, -rPx, rPx + 0.5, 2*rPx); // 太陽側の半分
       ctx.beginPath();
       ctx.ellipse(0, 0, rPx*Math.abs(ci), rPx, 0, 0, 7);
-      ctx.fillStyle = ci > 0 ? '#f0eee2' : '#31363f'; // 膨らむ側は光を足し、三日月側は暗部で削る
+      ctx.fillStyle = ci > 0 ? litCol : '#31363f'; // 膨らむ側は光を足し、三日月側は暗部で削る
       ctx.fill();
       ctx.restore();
-    } else if (moonTexImg && northAng !== null){
+    } else if (mImg && northAng !== null){
       ctx.save();
       ctx.beginPath(); ctx.arc(0, 0, rPx, 0, 7); ctx.clip();
       ctx.rotate(northAng + Math.PI/2);
-      ctx.drawImage(moonTexImg, -rPx, -rPx, 2*rPx, 2*rPx);
+      ctx.drawImage(mImg, -rPx, -rPx, 2*rPx, 2*rPx);
       ctx.restore();
     } else {
       ctx.beginPath(); ctx.arc(0, 0, rPx, 0, 7);
-      ctx.fillStyle = '#f0eee2'; ctx.fill(); // 満月
+      ctx.fillStyle = litCol; ctx.fill(); // 満月
     }
   }
   ctx.restore();
