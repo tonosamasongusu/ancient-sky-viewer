@@ -35,7 +35,12 @@
   #bHelp { float: none; }
   .modeBtns button { font-size: 12px; padding: 4px 10px; }
   .modeBtns button.on { background: #2a3f7d; border-color: #5b7bd6; }
-  #bMoonC.on { background: #2a3f7d; border-color: #5b7bd6; }
+  /* 月を中心・天頂を見るは、タイムプラスと同じ橙色のデザインにする（fina 2026-11-29） */
+  #bMoonC, #bZenith { background: #f59e0b; border-color: #b45309; color: #241300; font-weight: 700; }
+  #bMoonC:hover, #bZenith:hover { background: #fbbf24; }
+  #wrap.m-hd #bMoonC, #wrap.m-hd #bZenith, #wrap.m-4k #bMoonC, #wrap.m-4k #bZenith { background: #f59e0b; border-color: #b45309; color: #241300; }
+  #wrap.m-hd #bMoonC:hover, #wrap.m-hd #bZenith:hover, #wrap.m-4k #bMoonC:hover, #wrap.m-4k #bZenith:hover { background: #fbbf24; }
+  #bMoonC.on { background: #fbbf24; box-shadow: inset 0 0 0 2px #b45309; }
   /* スマホ版（標準）：1画面に収まる縦レイアウト */
   #wrap.m-mobile { height: 100dvh; display: flex; flex-direction: column; padding: 6px; max-width: 520px; }
   #wrap.m-mobile h1 { font-size: 13px; margin: 0 0 4px; }
@@ -126,7 +131,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V69</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V70</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
