@@ -124,7 +124,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V50</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V51</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -531,9 +531,21 @@ function ensureFaintTexture(){
 // 等級スライダーとは連動させない（天の川と同じ扱い）。星の位置と相対的な暗さは
 // カタログから焼いた通りで、嘘ではなく表現の工夫。個別の星として扱うのは
 // 5.5等まで（＋星名のある星）。テクスチャの座標は x=(ra+180)/360、y=(90-dec)/180。
+// 暗い帯（5.5–9.0）の見かけの照度は等級スライダーに連動する（fina 2026-11-29、v51）：
+// スライダーを「空の深さ」と読み替え、5.5 で帯フル、4.0 で帯ゼロ（街の空では洗われて見えない）。
+function faintAlpha(){
+  const m = $('wrap').classList.contains('m-mobile')
+    ? Math.min(parseFloat($('magSel').value), MOB_MAG_CAP)
+    : parseFloat($('magSel').value);
+  if (m >= 5.5) return 1;
+  return Math.max(0, (m - 4.0)/1.5);
+}
 function drawFaintBlockMesh(tc, P, lst, qs, W, H){
   const img = faintTexImg;
   if (!img) return;
+  const fa = faintAlpha();
+  if (fa <= 0.003) return;
+  tc.globalAlpha = fa;
   const TW = img.width, TH = img.height;
   const STEPK = state.fov >= 80 ? 2 : 1;
   const DL = 6*STEPK, DB = 6*STEPK;
@@ -567,6 +579,7 @@ function drawFaintBlockMesh(tc, P, lst, qs, W, H){
       texTri(tc, img, qs, q[0][0], q[0][1], q[2][0], q[2][1], q[3][0], q[3][1], uv[0][0], uv[0][1], uv[2][0], uv[2][1], uv[3][0], uv[3][1], sr);
     }
   }
+  tc.globalAlpha = 1;
 }
 
 // ---------- 暦 <-> ユリウス日（1582年を境にユリウス暦/グレゴリオ暦） ----------
