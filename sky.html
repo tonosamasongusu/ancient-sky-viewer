@@ -131,13 +131,12 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V82</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V80</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
     <label class="chk"><input type="checkbox" id="cNames" checked> <span data-i18n="cNames">星の名前</span></label>
     <label class="chk"><input type="checkbox" id="cPlanets" checked> <span data-i18n="cPlanets">惑星・月・太陽</span></label>
-    <label class="chk"><input type="checkbox" id="cNeb"> <span data-i18n="cNeb">星雲</span></label>
     <label class="chk"><input type="checkbox" id="cHist"> <span data-i18n="cHist">歴史ボックス</span></label>
   </div>
   <canvas id="sky"></canvas>
@@ -1028,7 +1027,7 @@ const LT = {
   },
 };
 let T = LT.ja;
-const I18N_EN = {"ttl": "Night Sky Viewer — Recreating the Skies of Ancient Texts", "modePC": "PC", "modeMobile": "Mobile", "help": "Help", "back": "Back", "shot": "Photo", "speed": "Speed", "fov": "Field of view", "mag": "Magnitude", "datetime": "Date & time", "ad": "CE", "bce": "BCE", "y": "y", "mo": "mo", "d": "d", "h": "h", "mi": "min", "now": "Now", "yday": "Yesterday", "m1h": "−1h", "p1h": "+1h", "m10": "−10m", "p10": "+10m", "lat": "Latitude", "lon": "Longitude", "areaPh": "Area…", "placePh": "Place…", "nearby": "Nearby", "halley": "Halley's Comet", "halleyPh": "(Linked to the date: appears automatically around perihelion)", "comets": "Major comets", "cometPh": "Select to jump to 10 days before perihelion", "guestStars": "Guest stars (supernovae)", "snPh": "Select to jump to around maximum light", "cLines": "Constellation lines", "cMW": "Milky Way", "magLimit": "Star magnitude", "cNames": "Star names", "cPlanets": "Planets, Moon & Sun", "cNeb": "Nebulae", "zenith": "Look at zenith", "moonC": "Center the Moon", "constN": "Constellation names", "fullSky": "Fullscreen sky", "cHist": "History box"};
+const I18N_EN = {"ttl": "Night Sky Viewer — Recreating the Skies of Ancient Texts", "modePC": "PC", "modeMobile": "Mobile", "help": "Help", "back": "Back", "shot": "Photo", "speed": "Speed", "fov": "Field of view", "mag": "Magnitude", "datetime": "Date & time", "ad": "CE", "bce": "BCE", "y": "y", "mo": "mo", "d": "d", "h": "h", "mi": "min", "now": "Now", "yday": "Yesterday", "m1h": "−1h", "p1h": "+1h", "m10": "−10m", "p10": "+10m", "lat": "Latitude", "lon": "Longitude", "areaPh": "Area…", "placePh": "Place…", "nearby": "Nearby", "halley": "Halley's Comet", "halleyPh": "(Linked to the date: appears automatically around perihelion)", "comets": "Major comets", "cometPh": "Select to jump to 10 days before perihelion", "guestStars": "Guest stars (supernovae)", "snPh": "Select to jump to around maximum light", "cLines": "Constellation lines", "cMW": "Milky Way", "magLimit": "Star magnitude", "cNames": "Star names", "cPlanets": "Planets, Moon & Sun", "zenith": "Look at zenith", "moonC": "Center the Moon", "constN": "Constellation names", "fullSky": "Fullscreen sky", "cHist": "History box"};
 const GROUP_EN = {"日本": "Japan", "東アジア": "East Asia", "中国・長安（西安）周辺": "China — Chang'an (Xi'an) area", "中国・洛陽周辺": "China — Luoyang area", "中国・北京周辺": "China — Beijing area", "中国・南京周辺": "China — Nanjing area", "中国・その他": "China — Other", "インド・デリー周辺": "India — Delhi area", "インド・その他": "India — Other", "東南アジア": "Southeast Asia", "中東・バグダッド周辺": "Middle East — Baghdad area", "中東・ダマスカス周辺": "Middle East — Damascus area", "中東・エルサレム周辺": "Middle East — Jerusalem area", "中東・カイロ周辺": "Middle East — Cairo area", "中東・イスタンブール周辺": "Middle East — Istanbul area", "中東・テヘラン周辺": "Middle East — Tehran area", "中東・アラビア": "Middle East — Arabia", "欧州・ローマ周辺": "Europe — Rome area", "欧州・ギリシャ周辺": "Europe — Greece area", "欧州・パリ周辺": "Europe — Paris area", "欧州・ロンドン周辺": "Europe — London area", "欧州・その他": "Europe — Other", "米州・アフリカ・オセアニア": "Americas, Africa & Oceania"};
 const CITY_EN = {"京都市": "Kyoto", "奈良市": "Nara", "大阪市": "Osaka", "東京": "Tokyo", "鎌倉市": "Kamakura", "福岡市": "Fukuoka", "長崎市": "Nagasaki", "札幌市": "Sapporo", "那覇市": "Naha", "韓国・ソウル": "Seoul, Korea", "台湾・台北市": "Taipei, Taiwan", "モンゴル・ウランバートル": "Ulaanbaatar, Mongolia", "西安市（長安）": "Xi'an (Chang'an)", "咸陽市": "Xianyang", "宝鶏市": "Baoji", "洛陽市": "Luoyang", "登封・観星台": "Dengfeng Observatory", "鄭州市": "Zhengzhou", "開封市": "Kaifeng", "安陽市（殷墟）": "Anyang (Yinxu)", "北京市": "Beijing", "天津市": "Tianjin", "南京市": "Nanjing", "揚州市": "Yangzhou", "蘇州市": "Suzhou", "杭州市": "Hangzhou", "紹興市": "Shaoxing", "上海市": "Shanghai", "長沙市（馬王堆）": "Changsha (Mawangdui)", "武漢市": "Wuhan", "成都市": "Chengdu", "広州市": "Guangzhou", "敦煌": "Dunhuang", "トルファン": "Turfan", "カシュガル": "Kashgar", "ラサ": "Lhasa", "デリー": "Delhi", "アーグラ": "Agra", "マトゥラー": "Mathura", "ジャイプル（天文台）": "Jaipur (observatory)", "ウッジャイン": "Ujjain", "ムンバイ": "Mumbai", "バラナシ": "Varanasi", "パトナ（パータリプトラ）": "Patna (Pataliputra)", "ナーランダー遺跡": "Nalanda Ruins", "コルカタ": "Kolkata", "チェンナイ": "Chennai", "ベンガルール": "Bengaluru", "パキスタン・カラチ": "Karachi, Pakistan", "タイ・バンコク": "Bangkok, Thailand", "ベトナム・ハノイ": "Hanoi, Vietnam", "フィリピン・マニラ": "Manila, Philippines", "シンガポール": "Singapore", "インドネシア・ジャカルタ": "Jakarta, Indonesia", "イラク・バグダッド": "Baghdad, Iraq", "バビロン遺跡": "Babylon Ruins", "クテシフォン遺跡": "Ctesiphon Ruins", "ニップル遺跡": "Nippur Ruins", "ウルク遺跡": "Uruk Ruins", "ウル遺跡": "Ur Ruins", "ニネヴェ遺跡（モスル）": "Nineveh Ruins (Mosul)", "アッシュール遺跡": "Assur Ruins", "シリア・ダマスカス": "Damascus, Syria", "シリア・アレッポ": "Aleppo, Syria", "パルミラ遺跡": "Palmyra Ruins", "レバノン・ビブロス": "Byblos, Lebanon", "レバノン・シドン": "Sidon, Lebanon", "レバノン・ティルス": "Tyre, Lebanon", "エルサレム": "Jerusalem", "ベツレヘム": "Bethlehem", "エリコ": "Jericho", "ペトラ遺跡": "Petra Ruins", "エジプト・カイロ": "Cairo, Egypt", "エジプト・ギザ": "Giza, Egypt", "メンフィス遺跡": "Memphis Ruins", "エジプト・アレクサンドリア": "Alexandria, Egypt", "ルクソール（テーベ）": "Luxor (Thebes)", "トルコ・イスタンブール": "Istanbul, Türkiye", "トルコ・アンカラ": "Ankara, Türkiye", "トロイ遺跡": "Troy Ruins", "エフェソス遺跡": "Ephesus Ruins", "ペルガモン遺跡": "Pergamon Ruins", "ハットゥシャ遺跡": "Hattusha Ruins", "イラン・テヘラン": "Tehran, Iran", "イラン・イスファハン": "Isfahan, Iran", "ペルセポリス遺跡": "Persepolis Ruins", "スーサ遺跡": "Susa Ruins", "ハマダン（エクバタナ）": "Hamadan (Ecbatana)", "サウジアラビア・リヤド": "Riyadh, Saudi Arabia", "メッカ": "Mecca", "メディナ": "Medina", "イエメン・サヌア": "Sanaa, Yemen", "イタリア・ローマ市": "Rome, Italy", "イタリア・ナポリ": "Naples, Italy", "ポンペイ遺跡": "Pompeii Ruins", "イタリア・フィレンツェ": "Florence, Italy", "イタリア・ピサ": "Pisa, Italy", "ギリシャ・アテネ": "Athens, Greece", "デルフィ遺跡": "Delphi Ruins", "コリントス遺跡": "Corinth Ruins", "ミケーネ遺跡": "Mycenae Ruins", "スパルタ": "Sparta", "オリンピア遺跡": "Olympia Ruins", "クノッソス遺跡": "Knossos Ruins", "フランス・パリ": "Paris, France", "フランス・シャルトル": "Chartres, France", "フランス・ルーアン": "Rouen, France", "イギリス・ロンドン": "London, UK", "ストーンヘンジ": "Stonehenge", "イギリス・オックスフォード": "Oxford, UK", "イギリス・ケンブリッジ": "Cambridge, UK", "スペイン・マドリード": "Madrid, Spain", "ポルトガル・リスボン": "Lisbon, Portugal", "ドイツ・ベルリン": "Berlin, Germany", "オーストリア・ウィーン": "Vienna, Austria", "チェコ・プラハ": "Prague, Czechia", "ポーランド・ワルシャワ": "Warsaw, Poland", "デンマーク・コペンハーゲン": "Copenhagen, Denmark", "オランダ・アムステルダム": "Amsterdam, Netherlands", "アイルランド・ダブリン": "Dublin, Ireland", "スウェーデン・ストックホルム": "Stockholm, Sweden", "アイスランド・レイキャビク": "Reykjavik, Iceland", "ロシア・モスクワ": "Moscow, Russia", "ウクライナ・キーウ": "Kyiv, Ukraine", "アメリカ・ニューヨーク": "New York, USA", "アメリカ・ワシントン": "Washington, USA", "アメリカ・ロサンゼルス": "Los Angeles, USA", "キューバ・ハバナ": "Havana, Cuba", "メキシコ・メキシコシティ": "Mexico City, Mexico", "ペルー・リマ": "Lima, Peru", "ブラジル・サンパウロ": "São Paulo, Brazil", "アルゼンチン・ブエノスアイレス": "Buenos Aires, Argentina", "南アフリカ・ケープタウン": "Cape Town, South Africa", "オーストラリア・シドニー": "Sydney, Australia", "ニュージーランド・オークランド": "Auckland, New Zealand"};
 const COMET_EN = {"紀元前44年 カエサルの彗星": "Caesar's Comet (44 BCE)", "1556年 大彗星": "Great Comet of 1556", "1577年 大彗星（ティコ）": "Great Comet of 1577 (Tycho)", "1680年 大彗星（キルヒ）": "Great Comet of 1680 (Kirch)", "1744年 大彗星（シェゾー）": "Great Comet of 1744 (Chéseaux)", "1769年 大彗星（メシエ）": "Great Comet of 1769 (Messier)", "1807年 大彗星": "Great Comet of 1807", "1811年 大彗星": "Great Comet of 1811", "1843年 大彗星": "Great Comet of 1843", "1858年 ドナティ彗星": "Comet Donati (1858)", "1861年 サッチャー彗星": "Comet Thatcher (1861)", "1861年 テバット彗星": "Comet Tebbutt (1861)", "1880年 大南彗星": "Great Southern Comet of 1880", "1882年 大彗星": "Great Comet of 1882", "1901年 大彗星": "Great Comet of 1901", "1910年 大彗星（1月）": "Great January Comet of 1910", "1927年 シュジェルップ・マリスタニー彗星": "Comet Skjellerup–Maristany (1927)", "1947年 南天彗星": "Southern Comet of 1947", "1948年 日食彗星": "Eclipse Comet of 1948", "1957年 アラン・ローラン彗星": "Comet Arend–Roland (1957)", "1957年 ムルコス彗星": "Comet Mrkos (1957)", "1962年 ヒューメイソン彗星": "Comet Humason (1962)", "1962年 関・ラインズ彗星": "Comet Seki–Lines (1962)", "1963年 ペレイラ彗星": "Comet Pereyra (1963)", "1965年 池谷・関彗星": "Comet Ikeya–Seki (1965)", "1969年 田子・佐藤・小坂彗星": "Comet Tago–Sato–Kosaka (1969)", "1970年 ベネット彗星": "Comet Bennett (1970)", "1970年 ホワイト・オルティス・ボレリー彗星": "Comet White–Ortiz–Bolelli (1970)", "1973年 コホーテク彗星": "Comet Kohoutek (1973)", "1976年 ウェスト彗星": "Comet West (1976)", "1983年 IRAS・荒木・オールコック彗星": "Comet IRAS–Araki–Alcock (1983)", "1990年 オースチン彗星": "Comet Austin (1990)", "1990年 レビー彗星": "Comet Levy (1990)", "1997年 ヘール・ボップ彗星": "Comet Hale–Bopp (1997)", "1996年 百武彗星": "Comet Hyakutake (1996)", "2004年 ニート彗星": "Comet NEAT (2004)", "2004年 リニア彗星": "Comet LINEAR (2004)", "2005年 マックホルツ彗星": "Comet Machholz (2005)", "2006年 ポイマンスキ彗星": "Comet Pojmanski (2006)", "2006年 スワン彗星": "Comet SWAN (2006)", "2007年 マックノート彗星": "Comet McNaught (2007)", "2009年 ルーリン彗星": "Comet Lulin (2009)", "2011年 ギャラッド彗星": "Comet Garradd (2011)", "2010年 マックノート彗星": "Comet McNaught (2010)", "2013年 パンスターズ彗星": "Comet PanSTARRS (2013)", "2011年 ラブジョイ彗星": "Comet Lovejoy (2011)", "2013年 アイソン彗星": "Comet ISON (2013)", "2014年 サイディング・スプリング彗星": "Comet Siding Spring (2014)", "2013年 ラブジョイ彗星": "Comet Lovejoy (2013)", "2015年 ラブジョイ彗星": "Comet Lovejoy (2015)", "2017年 パンスターズ彗星": "Comet PanSTARRS (2017)", "2017年 ジョンソン彗星": "Comet Johnson (2017)", "2022年 パンスターズ彗星": "Comet PanSTARRS (2022)", "2019年 岩本彗星": "Comet Iwamoto (2019)", "2020年 アトラス彗星": "Comet ATLAS (2020)", "2020年 ネオワイズ彗星": "Comet NEOWISE (2020)", "2020年 スワン彗星": "Comet SWAN (2020)", "2022年 レナード彗星": "Comet Leonard (2022)", "2023年 ZTF彗星": "Comet ZTF (2023)", "2024年 紫金山・アトラス彗星": "Comet Tsuchinshan–ATLAS (2024)", "2023年 西村彗星": "Comet Nishimura (2023)", "2025年 アトラス彗星": "Comet ATLAS (2025)", "2024年 アトラス彗星": "Comet ATLAS (2024)", "2023年 エンケ彗星": "Comet Encke (2023)", "2008年 タットル彗星": "Comet Tuttle (2008)", "2016年 テンペル第1彗星": "Comet Tempel 1 (2016)", "2024年 ポンス・ブルックス彗星": "Comet Pons–Brooks (2024)", "2024年 オルバース彗星": "Comet Olbers (2024)", "2014年 ホームズ彗星": "Comet Holmes (2014)", "2018年 ジャコビニ・ツィナー彗星": "Comet Giacobini–Zinner (2018)", "2011年 クロムリン彗星": "Comet Crommelin (2011)", "2019年 シュワスマン・ワハマン第1彗星": "Comet Schwassmann–Wachmann 1 (2019)", "2018年 ステファン・オテルマ彗星": "Comet Stephan–Oterma (2018)", "2016年 本田・ムルコス・パジュサコバ彗星": "Comet Honda–Mrkos–Pajdušáková (2016)", "2018年 ワータネン彗星": "Comet Wirtanen (2018)", "1998年 テンペル・タットル彗星": "Comet Tempel–Tuttle (1998)", "2015年 チュリュモフ・ゲラシメンコ彗星": "Comet Churyumov–Gerasimenko (2015)", "2022年 ビルト第2彗星": "Comet Wild 2 (2022)", "2017年 ハートレー第2彗星": "Comet Hartley 2 (2017)", "1992年 スイフト・タットル彗星": "Comet Swift–Tuttle (1992)", "2002年 池谷・張彗星": "Comet Ikeya–Zhang (2002)", "2019年 ボリソフ彗星（星間天体）": "Comet Borisov (2019, interstellar)"};
@@ -1276,25 +1275,6 @@ const GALAXIES = [
 [24.174,15.784,9.4,9.9,9.3,87,23.37,"M74","",""],
 [189.207,13.163,9.5,9.1,3.8,22,23.16,"M90","",""]
 ];
-const NEBULAE = [
-// 星雲14件（fina 2026-11-29、既定オフのトグルで表示）。位置・大きさは OpenNGC（銀河と同じ原点、CC BY-SA 4.0）。
-// 等級は V、無い物は B。M20・M17 は OpenNGC の V が標準表とずれるため標準表の値（銀河の NGC 253 と同じ扱い）。NGC 2237 は両方無いため標準表 9.0。
-// 表面輝度は OpenNGC に星雲の値が無いため、等級と大きさから平均表面輝度を算出。PA は OpenNGC に無いため 0（NGC 1499 のみ実形に合わせ 90）。
-[83.82,-5.39,4.0,90.0,60.0,0,22.0,"M42","オリオン大星雲","Orion Nebula"],
-[270.92,-24.38,5.8,45.0,30.0,0,22.3,"M8","干潟星雲","Lagoon Nebula"],
-[274.70,-13.81,6.0,120.0,25.0,0,23.3,"M16","わし星雲","Eagle Nebula"],
-[275.20,-16.17,6.0,12.6,12.6,0,20.1,"M17","オメガ星雲","Omega Nebula"],
-[270.68,-22.97,6.3,28.0,28.0,0,22.2,"M20","三裂星雲","Trifid Nebula"],
-[83.63,22.01,8.4,8.0,4.0,0,20.8,"M1","かに星雲","Crab Nebula"],
-[299.90,22.72,7.4,6.7,6.7,0,20.2,"M27","亜鈴状星雲","Dumbbell Nebula"],
-[283.40,33.03,8.8,1.27,1.27,0,18.0,"M57","環状星雲","Ring Nebula"],
-[168.70,55.02,9.9,3.58,3.58,0,21.3,"M97","ふくろう星雲","Owl Nebula"],
-[314.82,44.53,4.0,120.0,30.0,0,21.5,"NGC 7000","北アメリカ星雲","North America Nebula"],
-[337.41,-20.84,7.3,16.33,16.33,0,22.0,"NGC 7293","らせん星雲","Helix Nebula"],
-[97.73,5.05,9.0,80.0,50.0,0,26.6,"NGC 2237","バラ星雲","Rosette Nebula"],
-[314.08,31.74,7.0,60.0,8.0,0,22.3,"NGC 6992","網状星雲","Eastern Veil Nebula"],
-[60.81,36.37,5.0,160.0,40.0,90,23.1,"NGC 1499","カリフォルニア星雲","California Nebula"]
-];
 let galaxyGlow = null;
 function ensureGalaxyGlow(){ // 金星ハローと同じく、柔らかい光のスプライトを起動後に1回だけ焼く
   if (galaxyGlow) return;
@@ -1346,60 +1326,6 @@ function drawGalaxies(lst){
     ctx.save();
     ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
     ctx.fillStyle = '#9db4dd';
-    ctx.globalAlpha = Math.max(0.35, Math.min(0.9, alpha*1.2));
-    ctx.fillText(nm, p[0] + rx + 4, p[1] + 4);
-    ctx.restore();
-  }
-}
-let nebulaGlow = null;
-function ensureNebulaGlow(){ // 銀河と同じ焼き方で、色だけ星雲側（青緑）に寄せて層を見分けられるようにする
-  if (nebulaGlow) return;
-  try {
-    const cv = document.createElement('canvas'); cv.width = cv.height = 128;
-    const g = cv.getContext('2d');
-    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gr.addColorStop(0, 'rgba(205,245,230,0.9)');
-    gr.addColorStop(0.35, 'rgba(190,235,218,0.42)');
-    gr.addColorStop(0.7, 'rgba(175,225,205,0.13)');
-    gr.addColorStop(1, 'rgba(175,225,205,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-    nebulaGlow = cv;
-  } catch (e) { nebulaGlow = null; }
-}
-function drawNebulae(lst){ // 星雲レイヤー：描き方は銀河と同型（真の見かけの大きさ＋下限）。呼び出し側でトグル（既定オフ）を見る
-  ensureNebulaGlow();
-  if (!nebulaGlow) return;
-  const yr = 2000 + (state.jd - 2451545.0)/365.2425; // M1 の出現年ゲート用のおおよその年
-  const P = precessMatrix(state.jd);
-  for (const [ra0, dec0, mag, majA, minA, pa, sb, desig, ja, en] of NEBULAE){
-    if (desig === 'M1' && yr < 1054.5) continue; // かに星雲は 1054 年の超新星の残骸：それ以前の空にはまだ無い
-    const [ra, dec] = applyPrec(P, ra0, dec0);
-    const [az, al] = altaz(ra, dec, lst, state.lat);
-    if (al < -3) continue;
-    const p = project(az, al); if (!p) continue;
-    const paR = pa*D2R, cd = Math.cos(dec0*D2R) || 1;
-    const [ra2, dec2] = applyPrec(P, ra0 + Math.sin(paR)*0.25/cd, dec0 + Math.cos(paR)*0.25);
-    const [az2, al2] = altaz(ra2, dec2, lst, state.lat);
-    const p2 = project(az2, al2); if (!p2) continue;
-    const rot = Math.atan2(p2[1] - p[1], p2[0] - p[0]);
-    const dH = (majA/60)/2;
-    const [ra3, dec3] = applyPrec(P, ra0 + Math.sin(paR)*dH/cd, dec0 + Math.cos(paR)*dH);
-    const [az3, al3] = altaz(ra3, dec3, lst, state.lat);
-    const p3 = project(az3, al3); if (!p3) continue;
-    let rx = Math.hypot(p3[0] - p[0], p3[1] - p[1]);
-    if (rx < 1.6) rx = 1.6;
-    const ry = Math.max(1.0, rx*(minA/majA));
-    const B = mag + 0.5*(sb - 22);
-    const alpha = Math.max(0.05, Math.min(0.85, 0.85*Math.pow(10, -0.4*(B - 4.2)/2.2)));
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(p[0], p[1]); ctx.rotate(rot); ctx.scale(1, ry/rx);
-    ctx.drawImage(nebulaGlow, -rx, -rx, rx*2, rx*2);
-    ctx.restore();
-    const nm = LANG === 'en' ? (en ? desig + ' ' + en : desig) : (ja ? desig + ' ' + ja : desig);
-    ctx.save();
-    ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillStyle = '#9fd8c8';
     ctx.globalAlpha = Math.max(0.35, Math.min(0.9, alpha*1.2));
     ctx.fillText(nm, p[0] + rx + 4, p[1] + 4);
     ctx.restore();
@@ -2058,7 +1984,6 @@ function draw(){
   }
   if (state.constNames) drawConstNames(lst);
   drawGalaxies(lst);
-  if ($('cNeb').checked) drawNebulae(lst);
   if (state.histCap){
     ctx.save();
     ctx.font = '600 14px sans-serif'; ctx.textAlign = 'right';
@@ -2417,7 +2342,7 @@ function updateMagLabel(){
   const capped = $('wrap').classList.contains('m-mobile') && v > MOB_MAG_CAP;
   $('magVal').textContent = capped ? T.magCapped : T.magText($('magSel').value);
 }
-$('magSel').oninput = () => { updateMagLabel(); drawSoon(); }; $('cNames').onchange = draw; $('cPlanets').onchange = draw; $('cMW').onchange = draw; $('cNeb').onchange = draw;
+$('magSel').oninput = () => { updateMagLabel(); drawSoon(); }; $('cNames').onchange = draw; $('cPlanets').onchange = draw; $('cMW').onchange = draw;
 // スマホ版の等級範囲は 3.5〜7.6 等（表示上限 7.59、fina 指示 2026-11-28）：3.5 未満は星がほぼ無く、要らない。
 // PC 版は 1〜8 等のまま。モードに応じてスライダーの下限を切り替える。
 function applyMagFloor(){
@@ -2431,14 +2356,13 @@ function applyMagFloor(){
     if (parseFloat(ms.value) < fl) ms.value = String(fl);
   }
 }
-let autoFs = false; // v81：仮想フルスクリーン（最大化連動）で入った全画面かどうか
 function setMode(m){
   const w = $('wrap');
   // v58（fina 報告 2026-11-29）：全画面（m-fullpc）のまま HD/4K を切り替えられるよう、全画面は保持する。
   // 2026-11-24 の「モード切替時は全画面も必ず解除する」は、スマホ版への切替と通常画面での切替に限る
   const keepFsPc = m !== 'mobile' && w.classList.contains('m-fullpc');
   w.classList.remove('m-mobile', 'm-hd', 'm-4k', 'm-full');
-  if (!keepFsPc){ w.classList.remove('m-fullpc'); autoFs = false; }
+  if (!keepFsPc) w.classList.remove('m-fullpc');
   $('bFs').textContent = keepFsPc ? T.fsBack : T.fsBtn;
   w.classList.add(m === 'mobile' ? 'm-mobile' : m === 'hd' ? 'm-hd' : 'm-4k');
   $('bModePC').style.display = m === 'mobile' ? '' : 'none';
@@ -2459,37 +2383,21 @@ $('bMode4K').onclick = () => setMode('4k');
 applyMagFloor(); // 起動時はスマホ版（m-mobile）が初期モードなので、下限を最初から効かせる
 $('bHelp').onclick = () => { $('note').classList.toggle('open'); resize(); };
 // ブラウザ内全画面（PC版のみ、fina 指定 2026-11-27）：タイトル段は残し、空を窓いっぱいにする。もう一度押すか、戻るボタンか Esc で復帰
-function setFullPc(on){
-  const now = $('wrap').classList.toggle('m-fullpc', on);
-  $('bFs').textContent = now ? T.fsBack : T.fsBtn;
-  if (now){ // 入る時に全画面バーのスライダーを現在の値へ同期する
+$('bFs').onclick = () => {
+  const on = $('wrap').classList.toggle('m-fullpc');
+  $('bFs').textContent = on ? T.fsBack : T.fsBtn;
+  if (on){ // 入る時に全画面バーのスライダーを現在の値へ同期する
     syncFovUI();
     $('magPc').value = $('magSel').value; $('magPcVal').textContent = T.magText($('magSel').value);
     setSpeed(state.speed);
   }
   resize();
-  return now;
-}
-$('bFs').onclick = () => { autoFs = false; setFullPc(!$('wrap').classList.contains('m-fullpc')); };
-// v81（fina 依頼 2026-11-29）：仮想フルスクリーン — ブラウザ窓が最大化されている間だけ自動で全画面レイアウトにし、復元で自動解除する。
-// 手動で入れた全画面は autoFs=false のため、復元では解除されない。判定は窓の外形と画面の使用可能領域の一致で見る（窓のある側の画面が対象）
-function isMaximized(){
-  if (typeof screen === 'undefined' || !screen.availWidth) return false;
-  return window.outerWidth >= screen.availWidth - 4 && window.outerHeight >= screen.availHeight - 4;
-}
-let vfsTimer = null;
-function checkVirtualFs(){
-  if ($('wrap').classList.contains('m-mobile')) return;
-  const on = $('wrap').classList.contains('m-fullpc');
-  if (isMaximized() && !on){ autoFs = true; setFullPc(true); }
-  else if (!isMaximized() && on && autoFs){ autoFs = false; setFullPc(false); }
-}
-window.addEventListener('resize', () => { clearTimeout(vfsTimer); vfsTimer = setTimeout(checkVirtualFs, 150); });
+};
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && $('wrap').classList.contains('m-fullpc')){ autoFs = false; $('wrap').classList.remove('m-fullpc'); $('bFs').textContent = T.fsBtn; resize(); }
+  if (e.key === 'Escape' && $('wrap').classList.contains('m-fullpc')){ $('wrap').classList.remove('m-fullpc'); $('bFs').textContent = T.fsBtn; resize(); }
 });
 $('bFull').onclick = () => { $('wrap').classList.add('m-full'); resize(); };
-$('bBack').onclick = () => { autoFs = false; $('wrap').classList.remove('m-full', 'm-fullpc'); $('bFs').textContent = T.fsBtn; resize(); };
+$('bBack').onclick = () => { $('wrap').classList.remove('m-full', 'm-fullpc'); $('bFs').textContent = T.fsBtn; resize(); };
 function moonCenterOff(){ if (state.moonCenter){ state.moonCenter = false; $('bMoonC').classList.remove('on'); } }
 $('bMoonC').onclick = () => { state.moonCenter = !state.moonCenter; $('bMoonC').classList.toggle('on', state.moonCenter); draw(); };
 $('bConstN').onclick = () => { state.constNames = !state.constNames; $('bConstN').classList.toggle('on', state.constNames); draw(); };
@@ -2734,5 +2642,4 @@ syncFovUI();
 jdToFields();
 updateMagLabel();
 resize();
-checkVirtualFs(); // v81：最大化された状態で開かれた場合も仮想フルスクリーンに入る
 </script>
