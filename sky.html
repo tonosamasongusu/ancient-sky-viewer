@@ -124,7 +124,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V61</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V62</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -1039,8 +1039,37 @@ const PLANETS = [
   ['mars', '火星', '#ff9a5c', 3.0], ['jupiter', '木星', '#f2d5a0', 4.0], ['saturn', '土星', '#e8d9a8', 3.4]
 ];
 // 彗星の尾（全彗星共通）：まっすぐ青いイオンの尾＋扇形に広がる白い塵の尾。各1枚の半透明グラデーション（v60）
+/* 尾のテクスチャ（v62、fina 指示 2026-11-29）：グラデーションは画面の2点でなく頂点（UV）で持つ。
+   ダスト用：u＝頭→先で薄く、v＝イオン側（v=0）で濃く外側へ薄く。イオン用：u で薄く、v は中央が濃い。
+   一度だけ焼いて、以後は型を座標変換で置く（天の川・微光星のメッシュと同じ席）。 */
+let tailTexD = null, tailTexI = null;
+function bakeTailTex(){
+  const S = 128;
+  const mk = (rgb, along, across) => {
+    const c = document.createElement('canvas'); c.width = S; c.height = S;
+    const g = c.getContext('2d');
+    let gr = g.createLinearGradient(0, 0, S, 0);
+    for (const [t, a] of along) gr.addColorStop(t, 'rgba(' + rgb + ',' + a + ')');
+    g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    g.globalCompositeOperation = 'destination-out';
+    gr = g.createLinearGradient(0, 0, 0, S);
+    for (const [t, a] of across) gr.addColorStop(t, 'rgba(0,0,0,' + a + ')');
+    g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    g.globalCompositeOperation = 'source-over';
+    return c;
+  };
+  // along: (1-u)^0.7 × 0.55 の近似 / across: 残り (1-v)^1.6 → 削りは 1-(1-v)^1.6
+  tailTexD = mk('238,231,208',
+    [[0, 0.55], [0.25, 0.45], [0.5, 0.34], [0.75, 0.21], [1, 0]],
+    [[0, 0], [0.25, 0.37], [0.5, 0.67], [0.75, 0.89], [1, 1]]);
+  // along: (1-u)^1.1 × 0.85 の近似 / across: 中央が残る形 → 削りは両縁で 1、中央で 0
+  tailTexI = mk('122,182,255',
+    [[0, 0.85], [0.25, 0.63], [0.5, 0.40], [0.75, 0.19], [1, 0]],
+    [[0, 1], [0.25, 0.57], [0.5, 0], [0.75, 0.57], [1, 1]]);
+}
 function drawTail(p, tp, pp){
   window.__cv = true;
+  if (!tailTexD) bakeTailTex();
   // 強調（fina 要望 2026-11-24）：尾の見かけの長さを1.3倍に伸ばし、濃さも上げる
   // v59（fina 指示 2026-11-29）：スマホ版は画面が小さい分、尾の長さをさらに2倍にする（PC は 1.3 のまま）
   const lenK = $('wrap').classList.contains('m-mobile') ? 2.6 : 1.3;
@@ -1049,11 +1078,9 @@ function drawTail(p, tp, pp){
   const len = Math.hypot(dx, dy) || 1;
   const ux = dx/len, uy = dy/len, px = -uy, py = ux;
   const rot = (a, ca) => { const c = Math.cos(ca), s = Math.sin(ca); return [a[0]*c - a[1]*s, a[0]*s + a[1]*c]; };
-  /* v60（fina 指示 2026-11-29）：塗りは重ねをやめ、ダスト1枚・イオン1枚の半透明グラデーションに。
-     スマホで尾の描画が止まるほど重かった（27図形/フレーム）ための簡素化。幾何は v55 のまま。
-     構成は 中心光点＋尾＋イオン の 1+1+1（fina 2026-11-29）。
-     v55–v57 の履歴：v55 で幾何（反太陽→20日前方向の扇、遅れ角 ±0.9 制限）＋重ね塗り化、
-     v57 で幅半分。実時間の揺れ・明滅は v55 で廃止（尾は空の状態だけで決まる）。 */
+  /* 幾何は v55 のまま（反太陽 → 20日前の位置への方向に扇が開く、遅れ角 ±0.9 制限、pp 無しは 0.24）。
+     塗りは v62 で頂点（UV）のテクスチャに移した：扇は E(f) の3分割メッシュ、イオンは三角形1枚。
+     構成は 中心光点＋尾＋イオン の 1+1+1（fina 2026-11-29）。 */
   let lagA = 0.24;
   if (pp){
     const vx = pp[0]-p[0], vy = pp[1]-p[1];
@@ -1064,36 +1091,16 @@ function drawTail(p, tp, pp){
       if (lagA > 0.9) lagA = 0.9; if (lagA < -0.9) lagA = -0.9;
     }
   }
-  // --- ダストの尾：反太陽 → 遅れ方向へ開く扇を、半透明グラデーション1枚で塗る ---
-  const dirL = rot([ux, uy], lagA);
-  const tipA = [p[0] + ux*len*0.78, p[1] + uy*len*0.78];
-  const tipL = [p[0] + dirL[0]*len*0.48, p[1] + dirL[1]*len*0.48];
-  const cA = rot([ux, uy], lagA * 0.28);
-  const ctrlA = [p[0] + cA[0]*len*0.42, p[1] + cA[1]*len*0.42];
-  const cL = rot([ux, uy], lagA * 0.72);
-  const ctrlL = [p[0] + cL[0]*len*0.30, p[1] + cL[1]*len*0.30];
-  // v61（fina 指示 2026-11-29）：グラデーションは尾の向きでなく扇を横切る向き — イオン側に濃い色を置き、外側へ薄くする
-  const midA = [p[0] + ux*len*0.39, p[1] + uy*len*0.39];
-  const midL = [p[0] + dirL[0]*len*0.30, p[1] + dirL[1]*len*0.30];
-  const dg = ctx.createLinearGradient(midA[0], midA[1], midL[0], midL[1]);
-  dg.addColorStop(0, 'rgba(238,231,208,0.42)'); dg.addColorStop(1, 'rgba(238,231,208,0)');
-  ctx.fillStyle = dg;
-  ctx.beginPath();
-  ctx.moveTo(p[0], p[1]);
-  ctx.quadraticCurveTo(ctrlA[0], ctrlA[1], tipA[0], tipA[1]);
-  ctx.quadraticCurveTo((tipA[0]+tipL[0])/2 + ux*len*0.03, (tipA[1]+tipL[1])/2 + uy*len*0.03, tipL[0], tipL[1]);
-  ctx.quadraticCurveTo(ctrlL[0], ctrlL[1], p[0], p[1]);
-  ctx.closePath(); ctx.fill();
-  // --- イオンの尾：反太陽まっすぐ、半透明グラデーション1枚 ---
+  const S = 128;
+  const E = (f) => { const d = rot([ux, uy], lagA * f); const L = len * (0.78 - 0.30 * f); return [p[0] + d[0]*L, p[1] + d[1]*L]; };
+  const fs = [0, 1/3, 2/3, 1];
+  for (let j = 0; j < 3; j++){
+    const e0 = E(fs[j]), e1 = E(fs[j+1]);
+    texTri(ctx, tailTexD, 1, p[0], p[1], e0[0], e0[1], e1[0], e1[1], 0, 0, S, fs[j]*S, S, fs[j+1]*S, null);
+  }
+  // --- イオンの尾：反太陽まっすぐ、テクスチャ三角形1枚 ---
   const isp = len * 0.0175;
-  const ig = ctx.createLinearGradient(p[0], p[1], tp[0], tp[1]);
-  ig.addColorStop(0, 'rgba(122,182,255,0.5)'); ig.addColorStop(1, 'rgba(122,182,255,0)'); // v61：1枚でも読める濃さに（v60 の 0.28 ではスマホで消えた）
-  ctx.fillStyle = ig;
-  ctx.beginPath();
-  ctx.moveTo(p[0], p[1]);
-  ctx.lineTo(tp[0] + px*isp, tp[1] + py*isp);
-  ctx.lineTo(tp[0] - px*isp, tp[1] - py*isp);
-  ctx.closePath(); ctx.fill();
+  texTri(ctx, tailTexI, 1, p[0], p[1], tp[0] + px*isp, tp[1] + py*isp, tp[0] - px*isp, tp[1] - py*isp, 0, S/2, S, S, S, 0, null);
 }
 // 歴史的超新星（客星）：文献記録の8個。[名前, 出現 年/月/日, 赤経, 赤緯(J2000), 極大等級, 上昇日数, 見えた期間]
 // 極大等級・期間は現代の推定（Stephenson & Green ほか）。光度は、出現から一定期間で極大まで明るくなり、
