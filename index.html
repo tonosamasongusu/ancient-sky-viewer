@@ -131,7 +131,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V82</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V83</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -2242,8 +2242,12 @@ let playTimer = null, playPhase = 0, accViewKey = '';
    v54（同日、fina 指示）：刻みを 4 → 5 ステップ（50ms 間隔、奇数ステップで残像表示）。
    供給が 4→5 になるので、残像の時間的な長さを v47 の調整のまま保つよう ρ は
    4/5 乗換算した（ρ5 = ρ4^(4/5)：0.35→0.43、0.45→0.53、0.55→0.62、0.65→0.71、0.70→0.75）。
-   進む速さと時刻欄の更新間隔（250ms）は従来と同じ。 */
-const RHO_BY_SPEED = [[2.5, 0.43], [3, 0.53], [3.5, 0.62], [4, 0.71], [4.5, 0.75]];
+   進む速さと時刻欄の更新間隔（250ms）は従来と同じ。
+   v83（同日、fina 指示）：5刻みは奇数のためサイクル継ぎ目で実・実となり表示配分も
+   実150ms：残100ms に偏る。表示時計を分ける案より「増やす方が簡単」と fina が判断し、
+   供給を 62.5ms × 4 ステップに戻した（実125ms：残125ms、交互の輪が閉じる）。
+   ρ は v47 の調整値へ復帰。進む速さと時刻欄の更新間隔（250ms）は従来と同じ。 */
+const RHO_BY_SPEED = [[2.5, 0.35], [3, 0.45], [3.5, 0.55], [4, 0.65], [4.5, 0.70]];
 function accRho(){ for (const [s, r] of RHO_BY_SPEED) if (state.speed <= s) return r; return 0.75; }
 function accReset(){
   const b = accBuf.getContext('2d');
@@ -2278,14 +2282,14 @@ function setPlay(on){
     glInit(); // タイムプラス中は星を GPU で描く（使えない環境では従来描画のまま）
     if (glOK){
       playPhase = 0; accReset();
-      // 50ms ごとに 5分×速度÷5 を進める（進む速さは従来と同じ）。時刻欄の更新はステップ0（従来と同じ 250ms 間隔）
+      // 62.5ms ごとに 5分×速度÷4 を進める（進む速さは従来と同じ）。時刻欄の更新はステップ0（従来と同じ 250ms 間隔）
       playTimer = setInterval(() => {
-        state.jd += (5 * state.speed / 5)/1440;
-        playPhase = (playPhase + 1) % 5;
+        state.jd += (5 * state.speed / 4)/1440;
+        playPhase = (playPhase + 1) % 4;
         if (playPhase === 0) jdToFields();
         draw();
         accStep(playPhase);
-      }, 50);
+      }, 62.5);
     } else {
       // GL が使えない環境では従来通り 250ms 刻み（アキュムレータは星層が分かれている時だけ）
       playTimer = setInterval(() => { state.jd += (5 * state.speed)/1440; jdToFields(); draw(); }, 250);
