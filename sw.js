@@ -1,6 +1,6 @@
 // 夜空ビューア Service Worker：本体一式をキャッシュしてオフラインでも開けるようにする
-const CACHE = 'sky-viewer-v49';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './mw-texture.jpg'];
+const CACHE = 'sky-viewer-v50';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './mw-texture.jpg', './faint-texture.webp'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
