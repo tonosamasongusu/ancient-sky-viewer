@@ -137,7 +137,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V86</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V87</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -2647,12 +2647,23 @@ function fillHistGroups(){
 $('hScope').addEventListener('change', fillHistGroups);
 $('hGroup').addEventListener('change', fillHistPersons);
 $('hPerson').addEventListener('change', fillHistList);
+function histInitDefault(){
+  // v87（fina 指示 2026-11-29）：歴史ボックスを開いた初期は、織田信長・桶狭間まで飛ぶ
+  $('hScope').value = 'japan';
+  fillHistGroups();
+  $('hGroup').value = '安土桃山時代';
+  fillHistPersons();
+  $('hPerson').value = '織田信長';
+  fillHistList();
+  const rec = HISTORY.japan['安土桃山時代']['織田信長'];
+  if (rec && rec[2].length) gotoHistEvent('織田信長', rec[2][0]);
+}
 $('cHist').addEventListener('change', () => {
   const on = $('cHist').checked;
   $('histRow').style.display = on ? '' : 'none';
   $('histList').style.display = on ? '' : 'none';
   $('histDesc').style.display = on ? '' : 'none';
-  if (on) fillHistGroups();
+  if (on) histInitDefault();
 });
 // 客星セレクト
 {
