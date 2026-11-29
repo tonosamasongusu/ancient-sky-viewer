@@ -124,7 +124,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V64</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V65</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -1187,6 +1187,7 @@ function drawMoon(mp, sp, lst){
   const p2 = project(az, al + angRad*R2D);
   let rPx = p2 ? Math.hypot(p2[0] - p[0], p2[1] - p[1]) : 4.6;
   rPx = Math.max(0.8, Math.min(rPx, 420));
+  rPx *= 4; // 表示上の拡大 ×4（実寸の見かけ 0.5° では表面も位相も読めないため。位置の照合層は不変。fina 2026-11-29）
   // 位相：太陽と月の離角から照度を、画面上で太陽のある向きは大円に沿って少し進めた点で測る
   const mv = [Math.cos(mp.dec*D2R)*Math.cos(mp.ra*D2R), Math.cos(mp.dec*D2R)*Math.sin(mp.ra*D2R), Math.sin(mp.dec*D2R)];
   const sv = [Math.cos(sp.dec*D2R)*Math.cos(sp.ra*D2R), Math.cos(sp.dec*D2R)*Math.sin(sp.ra*D2R), Math.sin(sp.dec*D2R)];
