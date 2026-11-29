@@ -124,7 +124,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V62</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V63</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -1071,8 +1071,8 @@ function drawTail(p, tp, pp){
   window.__cv = true;
   if (!tailTexD) bakeTailTex();
   // 強調（fina 要望 2026-11-24）：尾の見かけの長さを1.3倍に伸ばし、濃さも上げる
-  // v59（fina 指示 2026-11-29）：スマホ版は画面が小さい分、尾の長さをさらに2倍にする（PC は 1.3 のまま）
-  const lenK = $('wrap').classList.contains('m-mobile') ? 2.6 : 1.3;
+  // v59 のスマホ強調（尾×2）は v63 で外した（fina 試行 2026-11-29：大出現では視野いっぱいになるため）
+  const lenK = 1.3;
   tp = [p[0] + (tp[0]-p[0])*lenK, p[1] + (tp[1]-p[1])*lenK];
   const dx = tp[0]-p[0], dy = tp[1]-p[1];
   const len = Math.hypot(dx, dy) || 1;
@@ -1664,7 +1664,7 @@ function draw(){
       drawBody(pp.ra, pp.dec, color, radius, bodyName(label));
     }
   }
-  const headK = $('wrap').classList.contains('m-mobile') ? 1.5 : 1; // v59：スマホ版は彗星の中心サークルを1.5倍（fina 指示 2026-11-29）
+  const headK = 1; // v59 のスマホ中心円1.5倍は v63 で尾の強調と一緒に外した（fina 試行 2026-11-29）
   const hp = state.comet ? null : halleyPos(state.jd, sun);
   if (hp && hp.mag < 7.2){
     const [az, al] = altaz(hp.ra, hp.dec, lst, state.lat);
