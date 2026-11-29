@@ -131,7 +131,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V80</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V81</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -2356,13 +2356,14 @@ function applyMagFloor(){
     if (parseFloat(ms.value) < fl) ms.value = String(fl);
   }
 }
+let autoFs = false; // v81：仮想フルスクリーン（最大化連動）で入った全画面かどうか
 function setMode(m){
   const w = $('wrap');
   // v58（fina 報告 2026-11-29）：全画面（m-fullpc）のまま HD/4K を切り替えられるよう、全画面は保持する。
   // 2026-11-24 の「モード切替時は全画面も必ず解除する」は、スマホ版への切替と通常画面での切替に限る
   const keepFsPc = m !== 'mobile' && w.classList.contains('m-fullpc');
   w.classList.remove('m-mobile', 'm-hd', 'm-4k', 'm-full');
-  if (!keepFsPc) w.classList.remove('m-fullpc');
+  if (!keepFsPc){ w.classList.remove('m-fullpc'); autoFs = false; }
   $('bFs').textContent = keepFsPc ? T.fsBack : T.fsBtn;
   w.classList.add(m === 'mobile' ? 'm-mobile' : m === 'hd' ? 'm-hd' : 'm-4k');
   $('bModePC').style.display = m === 'mobile' ? '' : 'none';
@@ -2383,21 +2384,37 @@ $('bMode4K').onclick = () => setMode('4k');
 applyMagFloor(); // 起動時はスマホ版（m-mobile）が初期モードなので、下限を最初から効かせる
 $('bHelp').onclick = () => { $('note').classList.toggle('open'); resize(); };
 // ブラウザ内全画面（PC版のみ、fina 指定 2026-11-27）：タイトル段は残し、空を窓いっぱいにする。もう一度押すか、戻るボタンか Esc で復帰
-$('bFs').onclick = () => {
-  const on = $('wrap').classList.toggle('m-fullpc');
-  $('bFs').textContent = on ? T.fsBack : T.fsBtn;
-  if (on){ // 入る時に全画面バーのスライダーを現在の値へ同期する
+function setFullPc(on){
+  const now = $('wrap').classList.toggle('m-fullpc', on);
+  $('bFs').textContent = now ? T.fsBack : T.fsBtn;
+  if (now){ // 入る時に全画面バーのスライダーを現在の値へ同期する
     syncFovUI();
     $('magPc').value = $('magSel').value; $('magPcVal').textContent = T.magText($('magSel').value);
     setSpeed(state.speed);
   }
   resize();
-};
+  return now;
+}
+$('bFs').onclick = () => { autoFs = false; setFullPc(!$('wrap').classList.contains('m-fullpc')); };
+// v81（fina 依頼 2026-11-29）：仮想フルスクリーン — ブラウザ窓が最大化されている間だけ自動で全画面レイアウトにし、復元で自動解除する。
+// 手動で入れた全画面は autoFs=false のため、復元では解除されない。判定は窓の外形と画面の使用可能領域の一致で見る（窓のある側の画面が対象）
+function isMaximized(){
+  if (typeof screen === 'undefined' || !screen.availWidth) return false;
+  return window.outerWidth >= screen.availWidth - 4 && window.outerHeight >= screen.availHeight - 4;
+}
+let vfsTimer = null;
+function checkVirtualFs(){
+  if ($('wrap').classList.contains('m-mobile')) return;
+  const on = $('wrap').classList.contains('m-fullpc');
+  if (isMaximized() && !on){ autoFs = true; setFullPc(true); }
+  else if (!isMaximized() && on && autoFs){ autoFs = false; setFullPc(false); }
+}
+window.addEventListener('resize', () => { clearTimeout(vfsTimer); vfsTimer = setTimeout(checkVirtualFs, 150); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && $('wrap').classList.contains('m-fullpc')){ $('wrap').classList.remove('m-fullpc'); $('bFs').textContent = T.fsBtn; resize(); }
+  if (e.key === 'Escape' && $('wrap').classList.contains('m-fullpc')){ autoFs = false; $('wrap').classList.remove('m-fullpc'); $('bFs').textContent = T.fsBtn; resize(); }
 });
 $('bFull').onclick = () => { $('wrap').classList.add('m-full'); resize(); };
-$('bBack').onclick = () => { $('wrap').classList.remove('m-full', 'm-fullpc'); $('bFs').textContent = T.fsBtn; resize(); };
+$('bBack').onclick = () => { autoFs = false; $('wrap').classList.remove('m-full', 'm-fullpc'); $('bFs').textContent = T.fsBtn; resize(); };
 function moonCenterOff(){ if (state.moonCenter){ state.moonCenter = false; $('bMoonC').classList.remove('on'); } }
 $('bMoonC').onclick = () => { state.moonCenter = !state.moonCenter; $('bMoonC').classList.toggle('on', state.moonCenter); draw(); };
 $('bConstN').onclick = () => { state.constNames = !state.constNames; $('bConstN').classList.toggle('on', state.constNames); draw(); };
@@ -2642,4 +2659,5 @@ syncFovUI();
 jdToFields();
 updateMagLabel();
 resize();
+checkVirtualFs(); // v81：最大化された状態で開かれた場合も仮想フルスクリーンに入る
 </script>
