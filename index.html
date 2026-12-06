@@ -137,7 +137,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V91</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V92</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -2725,6 +2725,8 @@ function figEraLabel(k){ return k > 0 ? k + '世紀' : '紀元前' + (-k) + '世
 function figOptLabel(f){
   return f[0] + '（' + figDateStr(f) + '・' + figPrecStr(f) + '）';
 }
+// v92（fina 指示 2026-12-06）：人物の詳細行に出す緯度・経度は小数点1桁で表示する。
+// 表示だけの丸めで、移動に使う state.lat/lon（f[8]/f[9] の原値）は変えない。
 function figInfoStr(f){
   const en = LANG === 'en';
   let s = f[0] + '　' + (en ? 'b. ' : '生 ') + figDateStr(f) + '（' + figPrecStr(f) + '）';
@@ -2732,7 +2734,7 @@ function figInfoStr(f){
   else if (f[4] !== 'day') s += en ? ' [month/day default to Jan 1 — not an estimate]' : '：月日は精度による既定値（1月1日・推定ではありません）';
   s += '　' + (en ? 'd. ' : '没 ') + (f[6] === null || f[6] === undefined ? '—' : (f[6] > 0 ? f[6] + '年' : '紀元前' + (-f[6]) + '年'));
   if (f[8] !== null && f[9] !== null){
-    s += '　' + (en ? 'birthplace: ' : '出生地：') + (f[7] || '—') + '（' + f[8] + ', ' + f[9] + '）';
+    s += '　' + (en ? 'birthplace: ' : '出生地：') + (f[7] || '—') + '（' + f[8].toFixed(1) + ', ' + f[9].toFixed(1) + '）';
   } else {
     s += '　' + (en ? 'birthplace: ' : '出生地：') + (f[7] || '—') + (en ? ' — no coordinates, place unchanged' : '　座標なし：場所は変更しません');
   }
