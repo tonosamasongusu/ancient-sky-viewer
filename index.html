@@ -137,14 +137,14 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V89</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V90</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
     <label class="chk"><input type="checkbox" id="cNames" checked> <span data-i18n="cNames">星の名前</span></label>
     <label class="chk"><input type="checkbox" id="cPlanets" checked> <span data-i18n="cPlanets">惑星・月・太陽</span></label>
     <label class="chk"><input type="checkbox" id="cNeb"> <span data-i18n="cNeb">星雲</span></label>
-    <label class="chk"><input type="checkbox" id="cHist"> <span data-i18n="cHist">歴史ボックス</span></label>
+    <label class="chk" style="display:none"><input type="checkbox" id="cHist"> <span data-i18n="cHist">歴史ボックス</span></label>
   </div>
   <canvas id="sky"></canvas>
   <canvas id="gl"></canvas>
@@ -2685,6 +2685,10 @@ function histInitDefault(){
   const rec = HISTORY.japan['安土桃山時代']['織田信長'];
   if (rec && rec[2].length) gotoHistEvent('織田信長', rec[2][0]);
 }
+// v90（fina 指示 2026-12-06）：歴史ボックスは表示オフ — 出来事がまだ無いため、
+// チェックボックスのラベルを display:none にして開けない形にした。HISTORY の中身・
+// histInitDefault・切り替えのコードはそのまま残してあるので、出来事が付いたら
+// ラベルの display:none を外すだけで復帰する。
 $('cHist').addEventListener('change', () => {
   const on = $('cHist').checked;
   $('histRow').style.display = on ? '' : 'none';
