@@ -137,7 +137,7 @@
   #wrap.m-mobile .chkRow .chk { font-size: 12px; }
 </style>
 <div id="wrap" class="m-mobile">
-  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V90</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
+  <h1><span id="ttl" data-i18n="ttl">古代文献の再現も出来る夜空ビューア</span><span id="appVer">V91</span><span class="modeBtns" style="float:right"><button id="bFs" style="display:none">全画面</button><button id="bModePC" data-i18n="modePC">PC版</button><button id="bModeMobile" style="display:none" data-i18n="modeMobile">スマホ版</button><button id="bModeHD" style="display:none">HD</button><button id="bMode4K" style="display:none">4K</button> <button id="bLang">EN</button> <button id="bHelp" data-i18n="help">ヘルプ</button></span></h1>
   <div class="row chkRow">
     <label class="chk"><input type="checkbox" id="cLines" checked> <span data-i18n="cLines">星座線</span></label>
     <label class="chk"><input type="checkbox" id="cMW" checked> <span data-i18n="cMW">天の川</span></label>
@@ -209,7 +209,8 @@
     <select id="figEra"></select>
     <select id="figPerson"></select>
   </div>
-  <div id="figInfo" style="margin:2px 0 6px;font-size:13.5px;line-height:1.7;color:#ffe9a8">人物を選ぶと、その生まれた日（20時）と出生地の空へ移動します。日付の精度も表示します。</div>
+  <div id="figGo" style="margin:2px 0 6px"></div>
+  <div id="figInfo" style="margin:2px 0 6px;font-size:13.5px;line-height:1.7;color:#ffe9a8">人物を選んで、下の黄色いボタンでその生まれた日（20時）と出生地の空へ移動します。日付の精度も表示します。</div>
    </div>
    <div id="histDesc" style="display:none"></div>
   </div>
@@ -2750,9 +2751,10 @@ function fillFigPersons(){
     sel.appendChild(o);
   }
   if (list.length) sel.value = '0';
+  fillFigGo();
   $('figInfo').textContent = LANG === 'en'
-    ? 'Select a person to jump to the sky of their birth day (20:00) and birthplace.'
-    : '人物を選ぶと、その生まれた日（20時）と出生地の空へ移動します。日付の精度も表示します。';
+    ? 'Select a person, then tap the yellow button below to jump to the sky of their birth day (20:00) and birthplace.'
+    : '人物を選んで、下の黄色いボタンでその生まれた日（20時）と出生地の空へ移動します。日付の精度も表示します。';
 }
 function fillFigEras(){
   const sel = $('figEra');
@@ -2765,6 +2767,31 @@ function fillFigEras(){
   }
   if (keys.length) sel.value = keys[0];
   fillFigPersons();
+}
+// v91（fina 指示 2026-12-06）：人物行は選ぶだけでは移動しない。選んだ人物の
+// 「ここに移動」ボタン（歴史ボックスのイベントボタンと同じ黄色い形）を下に出し、
+// 押すとその人物の生まれた日（20時）と出生地の空へ移動する。ボタンには人物名・
+// 生誕地・誕生年月日（精度つき）を出す。座標なしの人物は日付だけ移動する。
+function fillFigGo(){
+  const box = $('figGo');
+  box.innerHTML = '';
+  const list = figCurrentList();
+  const f = list[Number($('figPerson').value)];
+  if (!f) return;
+  const a = document.createElement('button');
+  a.type = 'button';
+  a.style.color = '#1a1a1a'; a.style.background = '#ffdf6b'; a.style.border = '1px solid #a87f14';
+  a.style.borderRadius = '6px'; a.style.padding = '4px 12px'; a.style.fontSize = '13px';
+  a.style.fontWeight = '600'; a.style.cursor = 'pointer';
+  a.style.marginRight = '8px'; a.style.marginBottom = '4px';
+  a.style.textAlign = 'left'; a.style.lineHeight = '1.6';
+  const l1 = document.createElement('div');
+  l1.textContent = f[0] + (f[7] ? '　' + f[7] : '') + ((f[8] === null || f[9] === null) ? (LANG === 'en' ? ' (no coordinates)' : '（座標なし）') : '');
+  const l2 = document.createElement('div');
+  l2.textContent = figDateStr(f) + '（' + figPrecStr(f) + '）' + (LANG === 'en' ? ' — Jump here' : 'ここに移動');
+  a.appendChild(l1); a.appendChild(l2);
+  a.addEventListener('click', () => gotoFigure(f));
+  box.appendChild(a);
 }
 function gotoFigure(f){
   if (f[8] !== null && f[9] !== null){
@@ -2779,11 +2806,7 @@ function gotoFigure(f){
 }
 $('figScope').addEventListener('change', fillFigEras);
 $('figEra').addEventListener('change', fillFigPersons);
-$('figPerson').addEventListener('change', () => {
-  const list = figCurrentList();
-  const f = list[Number($('figPerson').value)];
-  if (f) gotoFigure(f);
-});
+$('figPerson').addEventListener('change', fillFigGo);
 fillFigEras();
 // 客星セレクト
 {
